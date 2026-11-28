@@ -20,7 +20,7 @@ namespace Application_Layer.Mappers
                 UserName = UserName,
                 Email = Request.Email,
                 PasswordHash = Request.Password,
-                CreatedAt = DateTime.Now,
+                CreatedAt = DateTime.UtcNow,
 
             };
         }
