@@ -21,7 +21,7 @@ public class ConversationService : IConversationService
     private readonly IValidator<GetConversationsRequest> _validator2;
     private readonly IConversationAccessGuard _guard;
 
-    public ConversationService(IConversationRepo conversations, IUnitOfWork uow, IValidator<ConversationRequest> validator, IConversationAccessGuard guard, IValidator<GetConversationsRequest> validator2)
+    public ConversationService( IUnitOfWork uow, IValidator<ConversationRequest> validator, IConversationAccessGuard guard, IValidator<GetConversationsRequest> validator2)
     {
 
         _uow = uow;

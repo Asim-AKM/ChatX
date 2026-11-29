@@ -27,16 +27,20 @@ namespace Infrastructure_Layer.Persistence.ImplementationRepo
 
         public async Task<Guid?> FindPrivateConversationIdAsync(Guid userAId, Guid userBId)
         {
-            {
-                return await _db.ConversationMembers
-                    .Where(m => m.IsActive && (m.UserId == userAId || m.UserId == userBId))
-                    .GroupBy(m => m.ConversationId)
-                    .Where(g => g.Select(x => x.UserId).Distinct().Count() == 2)
-                    .Join(_db.Conversations.Where(c => c.IsActive),
-                          g => g.Key, c => c.ConversationId, (g, c) => (Guid?)c.ConversationId)
-                    .FirstOrDefaultAsync();
-            }
+            return await _db.Conversations
+                .Where(c => c.IsActive
 
+                    // dono users is conversation ke active member hon
+                    && _db.ConversationMembers.Any(m =>
+                           m.ConversationId == c.ConversationId && m.UserId == userAId && m.IsActive)
+                    && _db.ConversationMembers.Any(m =>
+                           m.ConversationId == c.ConversationId && m.UserId == userBId && m.IsActive)
+
+                    // aur kul active members sirf 2 hon (private chat)
+                    && _db.ConversationMembers.Count(m =>
+                           m.ConversationId == c.ConversationId && m.IsActive) == 2)
+                .Select(c => (Guid?)c.ConversationId)
+                .FirstOrDefaultAsync();
         }
 
         public async Task<User?> GetOtherParticipantAsync(Guid conversationId, Guid currentUserId)

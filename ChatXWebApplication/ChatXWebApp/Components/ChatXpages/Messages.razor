@@ -1,92 +1,71 @@
-﻿@page "/messages"
+﻿@page "/messages/{ConversationId:guid?}"
+@rendermode InteractiveServer
+@attribute [Authorize]
+@using System.Security.Claims
+@using Application_Layer.Common
+@using Microsoft.AspNetCore.Authorization
+@using Microsoft.AspNetCore.Components.Authorization
+@using Application_Layer.Conversation
+@using Application_Layer.DTO_s.Request
+@using Application_Layer.DTO_s.Response
+@using Application_Layer.Services.Interfaces
+@inject AuthenticationStateProvider AuthProvider
+@inject IUserServices UserServices
+@inject IConversationService ConversationService
+@inject NavigationManager Navigation
 
 @* ==================== CHATS PAGE SECTION ==================== *@
 <section class="screen" id="chats">
     <div class="conversation-layout">
 
-        @* ==================== CONVERSATION LIST ==================== *@
+        @* ==================== USER LIST (from database) ==================== *@
         <aside class="chatlist" id="chatlist">
             <div class="chatlist-head">
                 <h2>
                     Messages
-                    <span class="pill">12</span>
+                    <span class="pill">@users.Count</span>
                 </h2>
-                <button class="iconbtn" onclick="location.href='people.html'" title="Find people">
+                <button class="iconbtn" onclick="location.href='/people'" title="Find people">
                     ＋
                 </button>
             </div>
 
             <div class="searchbox">
                 ⌖
-                <input id="chatSearch" oninput="filterChats()" placeholder="Search conversations..." />
+                <input id="chatSearch" @bind="searchText" @bind:event="oninput" placeholder="Search conversations..." />
             </div>
 
             <div class="filters">
-                <button class="active" onclick="setFilter(this,'all')">All</button>
-                <button onclick="setFilter(this,'unread')">Unread</button>
-                <button onclick="setFilter(this,'groups')">Groups</button>
+                <button class="active" type="button">All</button>
+                <button type="button" disabled title="Coming soon">Unread</button>
+                <button type="button" disabled title="Coming soon">Groups</button>
             </div>
 
             <div id="chatRows">
-                <div class="chatrow active" data-name="James Miller" data-type="all"
-                     onclick="openChat('James Miller','JM','Hey! Are we still meeting today?')">
-                    <div class="avatar">JM</div>
-                    <div class="person-info">
-                        <strong>James Miller</strong>
-                        <small>Hey! Are we still meeting today?</small>
-                    </div>
-                    <span class="chatmeta">2m</span>
-                </div>
+                @if (loading)
+                {
+                    <p>Loading...</p>
+                }
+                else if (!FilteredUsers.Any())
+                {
+                    <p>Koi user nahi mila.</p>
+                }
+                else
+                {
+                    @foreach (var u in FilteredUsers)
+                    {
+                        var name = u.DisplayName ?? u.UserName;
 
-                <div class="chatrow" data-name="Fatima Khan" data-type="unread"
-                     onclick="openChat('Fatima Khan','FK','Sent you a photo')">
-                    <div class="avatar green">FK</div>
-                    <div class="person-info">
-                        <strong>Fatima Khan</strong>
-                        <small><span class="dot"></span> Sent you a photo</small>
-                    </div>
-                    <span class="pill blue">2</span>
-                </div>
-
-                <div class="chatrow" data-name="Daniel Adams" data-type="all"
-                     onclick="openChat('Daniel Adams','DA','Thanks, that works for me.')">
-                    <div class="avatar purple">DA</div>
-                    <div class="person-info">
-                        <strong>Daniel Adams</strong>
-                        <small>Thanks, that works for me.</small>
-                    </div>
-                    <span class="chatmeta">1h</span>
-                </div>
-
-                <div class="chatrow" data-name="Ali Hassan" data-type="unread"
-                     onclick="openChat('Ali Hassan','AH','Voice message')">
-                    <div class="avatar orange">AH</div>
-                    <div class="person-info">
-                        <strong>Ali Hassan</strong>
-                        <small>Voice message</small>
-                    </div>
-                    <span class="pill blue">1</span>
-                </div>
-
-                <div class="chatrow" data-name="Design Team" data-type="groups"
-                     onclick="openChat('Design Team','DT','Maya: Updated the mockups')">
-                    <div class="avatar pink">DT</div>
-                    <div class="person-info">
-                        <strong>Design Team</strong>
-                        <small>Maya: Updated the mockups</small>
-                    </div>
-                    <span class="chatmeta">Yesterday</span>
-                </div>
-
-                <div class="chatrow" data-name="Ayesha Noor" data-type="all"
-                     onclick="openChat('Ayesha Noor','AN','See you tomorrow!')">
-                    <div class="avatar purple">AN</div>
-                    <div class="person-info">
-                        <strong>Ayesha Noor</strong>
-                        <small>See you tomorrow!</small>
-                    </div>
-                    <span class="chatmeta">Yesterday</span>
-                </div>
+                        <div class="chatrow @(u.UserID == Other?.UserId ? "active" : "")"
+                             @onclick="() => OpenChatWithUserAsync(u)">
+                            <div class="avatar @AvatarColor(u.UserID)">@Initials(name)</div>
+                            <div class="person-info">
+                                <strong>@name</strong>
+                                <small>@u.UserName</small>
+                            </div>
+                        </div>
+                    }
+                }
             </div>
         </aside>
 
@@ -95,35 +74,47 @@
 
             @* ---- Conversation header ---- *@
             <div class="chathead">
-                <div class="avatar" id="activeAvatar">JM</div>
+                <div class="avatar" id="activeAvatar">@Initials(ActiveName)</div>
                 <div class="person-info">
-                    <strong id="activeName">James Miller</strong>
-                    <small id="activeStatus">● Online</small>
+                    <strong id="activeName">@ActiveName</strong>
+                    <small id="activeStatus" class="@(chatError is null ? "" : "text-danger")">@(chatError ?? "")</small>
                 </div>
 
                 <button class="iconbtn"
                         onclick="toast('Search in conversation &mdash; UI preview')"
-                        title="Search in conversation">⌖</button>
+                        title="Search in conversation">
+                    ⌖
+                </button>
 
                 @* ---- Conversation actions dropdown ---- *@
                 <div class="dropdown">
                     <button class="iconbtn dropdown-trigger" type="button"
                             aria-label="Conversation options" aria-expanded="false"
-                            data-dropdown-trigger>⋯</button>
+                            data-dropdown-trigger>
+                        ⋯
+                    </button>
                     <div class="dropdown-menu dropdown-menu-end" role="menu">
                         <button role="menuitem" type="button"
-                                onclick="toast('Conversation details (preview)')">View contact details</button>
+                                onclick="toast('Conversation details (preview)')">
+                            View contact details
+                        </button>
                         <button role="menuitem" type="button"
-                                onclick="toast('Conversation muted (preview)')">Mute conversation</button>
+                                onclick="toast('Conversation muted (preview)')">
+                            Mute conversation
+                        </button>
                         <button role="menuitem" type="button"
-                                onclick="toast('Conversation search is available above')">Search messages</button>
+                                onclick="toast('Conversation search is available above')">
+                            Search messages
+                        </button>
                         <button role="menuitem" type="button"
-                                onclick="toast('Conversation cleared (preview only)')">Clear conversation</button>
+                                onclick="toast('Conversation cleared (preview only)')">
+                            Clear conversation
+                        </button>
                     </div>
                 </div>
             </div>
 
-            @* ---- Message history ---- *@
+            @* ---- Message history (static for now, next task) ---- *@
             <div class="messages" id="messages">
                 <div class="dayline">TODAY</div>
 
@@ -155,14 +146,22 @@
                 <div class="dropdown attachment-dropdown">
                     <button class="iconbtn dropdown-trigger attach-trigger" type="button"
                             aria-label="Attach file" aria-expanded="false"
-                            data-dropdown-trigger>＋</button>
+                            data-dropdown-trigger>
+                        ＋
+                    </button>
                     <div class="dropdown-menu dropdown-menu-up" role="menu">
                         <button role="menuitem" type="button"
-                                onclick="toast('Photo and video picker (preview)')">▧ &nbsp; Photo or video</button>
+                                onclick="toast('Photo and video picker (preview)')">
+                            ▧ &nbsp; Photo or video
+                        </button>
                         <button role="menuitem" type="button"
-                                onclick="toast('Document picker (preview)')">▤ &nbsp; Document</button>
+                                onclick="toast('Document picker (preview)')">
+                            ▤ &nbsp; Document
+                        </button>
                         <button role="menuitem" type="button"
-                                onclick="toast('Location sharing (preview)')">⌖ &nbsp; Share location</button>
+                                onclick="toast('Location sharing (preview)')">
+                            ⌖ &nbsp; Share location
+                        </button>
                     </div>
                 </div>
 
@@ -177,5 +176,121 @@
 </section>
 
 @code {
+    // Route ke {ConversationId} se match karna zaroori hai (naam bilkul same)
+    [Parameter] public Guid? ConversationId { get; set; }
 
+    private List<UserDataResponse> users = new();
+    private ConversationResponse? conversation;
+    private bool loading = true;
+    private bool starting;
+    private string searchText = "";
+    private string? chatError;
+
+    private ConversationParticipant? Other => conversation?.Participants.FirstOrDefault();
+    private string ActiveName => Other?.DisplayName ?? "Select a user";
+
+    private IEnumerable<UserDataResponse> FilteredUsers =>
+        string.IsNullOrWhiteSpace(searchText)
+            ? users
+            : users.Where(u =>
+                (u.DisplayName ?? "").Contains(searchText, StringComparison.OrdinalIgnoreCase) ||
+                (u.UserName ?? "").Contains(searchText, StringComparison.OrdinalIgnoreCase));
+
+    // Login ke waqt jo NameIdentifier claim bani thi, usi se user ki Id parho
+    private async Task<Guid> GetCurrentUserIdAsync()
+    {
+        var state = await AuthProvider.GetAuthenticationStateAsync();
+        var value = state.User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+
+        return Guid.TryParse(value, out var id) ? id : Guid.Empty;
+    }
+
+    protected override async Task OnInitializedAsync()
+    {
+        try
+        {
+            var currentUserId = await GetCurrentUserIdAsync();
+            var all = await UserServices.GetUsersAsync();
+
+            // apne aap ko list mein nahi dikhana
+            users = all.Where(u => u.IsActive == true && u.UserID != currentUserId).ToList();
+        }
+        catch (Exception ex)
+        {
+            chatError = ex.Message;
+            Console.WriteLine(ex);
+        }
+        finally
+        {
+            loading = false;
+        }
+    }
+
+    // URL ki Id badle (/messages/{id}) to chat dobara load hoti hai
+    protected override async Task OnParametersSetAsync()
+    {
+        conversation = null;
+
+        if (ConversationId is null) return;
+
+        chatError = null;
+        try
+        {
+            var currentUserId = await GetCurrentUserIdAsync();
+            conversation = await ConversationService.GetConversationByIdAsync(
+                currentUserId, ConversationId.Value);
+        }
+        catch (ConversationAccessDeniedException)
+        {
+            chatError = "You Are Not Member of this Conversation.";
+        }
+        catch (Exception ex)
+        {
+            chatError = ex.Message;
+            Console.WriteLine(ex);
+        }
+    }
+
+    // Left list ke user par click: purani chat ho to wohi, warna nayi banao
+    private async Task OpenChatWithUserAsync(UserDataResponse user)
+    {
+        if (starting) return;
+        starting = true;
+        chatError = null;
+
+        try
+        {
+            var currentUserId = await GetCurrentUserIdAsync();
+            var started = await ConversationService.StartConversationAsync(
+                currentUserId,
+                new ConversationRequest { ParticipantId = user.UserID });
+
+            Navigation.NavigateTo($"/messages/{started.ConversationId}");
+        }
+        catch (Exception ex) when (ex is FluentValidation.ValidationException or InvalidOperationException)
+        {
+            chatError = ex.Message;
+        }
+        finally
+        {
+            starting = false;
+        }
+    }
+
+    private static string Initials(string? name)
+    {
+        var parts = (name ?? "").Split(' ', StringSplitOptions.RemoveEmptyEntries);
+        return parts.Length switch
+        {
+            0 => "?",
+            1 => parts[0][..1].ToUpper(),
+            _ => (parts[0][..1] + parts[^1][..1]).ToUpper()
+        };
+    }
+
+    private static string AvatarColor(Guid userId)
+    {
+        var colors = new[] { "", "green", "purple", "orange", "pink" };
+        return colors[Math.Abs(userId.GetHashCode()) % colors.Length];
+    }
 }
