@@ -11,13 +11,9 @@ namespace Core_Layer.Entities
     {
         [Key]
         public Guid ConversationId { get; set; } = Guid.NewGuid();
-
         public DateTime CreatedAt { get; set; }
-
         public DateTime? UpdatedAt { get; set; }
-
         public DateTime? LastMessageAt { get; set; }
-
         public bool IsActive { get; set; }
     }
 }

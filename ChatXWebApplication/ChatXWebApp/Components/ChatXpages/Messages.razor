@@ -12,6 +12,7 @@
 @inject AuthenticationStateProvider AuthProvider
 @inject IUserServices UserServices
 @inject IConversationService ConversationService
+@inject IMessageServices _messageService
 @inject NavigationManager Navigation
 
 @* ==================== CHATS PAGE SECTION ==================== *@
@@ -117,26 +118,23 @@
             @* ---- Message history (static for now, next task) ---- *@
             <div class="messages" id="messages">
                 <div class="dayline">TODAY</div>
+             
+                @foreach (var item in _messages1)
+                {
+                    <div class="bubble">
+                    <p>@item.Content</p>
+                        <small>@item.SentAt.ToString("hh:mm tt") ✓✓</small>
+                    </div>
+                }
 
-                <div class="bubble">
-                    Hey Sarah! How is your project going?
-                    <small>10:24 AM</small>
-                </div>
+                @foreach (var item in _messages2)
+                {
+                    <div class="bubble mine" >
+                        <p>@item.Content</p>
+                        <small>@item.SentAt.ToString("hh:mm tt") ✓✓</small>
+                    </div>
+                }
 
-                <div class="bubble mine">
-                    It's going well! I'm polishing the new ChatX UI.
-                    <small>10:26 AM · ✓✓</small>
-                </div>
-
-                <div class="bubble">
-                    Nice! Are we still meeting today?
-                    <small>10:27 AM</small>
-                </div>
-
-                <div class="bubble mine">
-                    Yes, absolutely. I'll share the latest design before then.
-                    <small>10:28 AM · ✓✓ Read</small>
-                </div>
             </div>
 
             @* ==================== MESSAGE COMPOSER ==================== *@
@@ -185,6 +183,11 @@
     private bool starting;
     private string searchText = "";
     private string? chatError;
+    private Guid currentUserId;
+
+    private List<ConversationResponse> _conversations = new();
+    private List<MessagesResponse> _messages1 = new();
+    private List<MessagesResponse> _messages2 = new();
 
     private ConversationParticipant? Other => conversation?.Participants.FirstOrDefault();
     private string ActiveName => Other?.DisplayName ?? "Select a user";
@@ -261,11 +264,10 @@
         try
         {
             var currentUserId = await GetCurrentUserIdAsync();
-            var started = await ConversationService.StartConversationAsync(
-                currentUserId,
-                new ConversationRequest { ParticipantId = user.UserID });
+            var started = await ConversationService.StartConversationAsync(currentUserId,new ConversationRequest { ParticipantId = user.UserID });
 
             Navigation.NavigateTo($"/messages/{started.ConversationId}");
+            await GetConversationsForCurrentUser(user.UserID,started.ConversationId);
         }
         catch (Exception ex) when (ex is FluentValidation.ValidationException or InvalidOperationException)
         {
@@ -293,4 +295,20 @@
         var colors = new[] { "", "green", "purple", "orange", "pink" };
         return colors[Math.Abs(userId.GetHashCode()) % colors.Length];
     }
+
+    private async Task GetConversationsForCurrentUser(Guid UserBID, Guid? ConversationID)
+    {
+        Guid LoggedInUserId = await GetLoggedInUserIdAsync();
+        _messages1 = await _messageService.GetMessagesOfUser1Async(LoggedInUserId, UserBID, ConversationID); // For My Chats (A,B,C) => A is LoggedInUserId, B is UserBID, C is ConversationID
+        _messages2 = await _messageService.GetMessagesOfUser2Async(LoggedInUserId, UserBID, ConversationID);
+    }
+
+    private async Task<Guid> GetLoggedInUserIdAsync()
+    {
+        var state = await AuthProvider.GetAuthenticationStateAsync();
+        var value = state.User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+
+        return Guid.TryParse(value, out var id) ? id : Guid.Empty;
+    }
+
 }

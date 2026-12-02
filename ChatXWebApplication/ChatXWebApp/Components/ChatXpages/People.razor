@@ -189,9 +189,7 @@
 
         try
         {
-            var conversation = await ConversationService.StartConversationAsync(
-                currentUserId,
-                new ConversationRequest { ParticipantId = user.UserID });
+            var conversation = await ConversationService.StartConversationAsync(currentUserId,new ConversationRequest { ParticipantId = user.UserID });
 
             Navigation.NavigateTo($"/messages/{conversation.ConversationId}");
         }

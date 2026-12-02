@@ -1,7 +1,6 @@
 ﻿using Core_Layer.InterfaceRepositories;
 using Core_Layer.InterfaceRepositories.UnitOfWorkInterface;
 using Core_Layer.InterfaceSecurity;
-using Infrastructure_Layer.Data.ApplicationDbContext;
 using Infrastructure_Layer.Persistence.ImplementationRepo;
 using Infrastructure_Layer.Persistence.ImplementationRepo.Security;
 using Infrastructure_Layer.Persistence.ImplementationRepo.UnitOfWorkImplementation;
@@ -18,6 +17,8 @@ namespace Infrastructure_Layer.Data.InfraDI_S
             .AddScoped<IPasswordService, PasswordService>()
             .AddScoped<IConversationRepo, ConversationRepo>()
             .AddScoped<IUnitOfWork, UnitOfWork>()
-            .AddScoped<IUserRepo, UserRepo>();
+            .AddScoped<IUserRepo, UserRepo>()
+            .AddScoped<IMessageRepo, MessageRepo>()
+            .AddScoped<IConversationMemberRepo, ConversationMemberRepo>();
     }
 }

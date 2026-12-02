@@ -1,7 +1,11 @@
-﻿@* ==================== SIDEBAR / NAVIGATION ==================== *@
+﻿@using Microsoft.AspNetCore.Authentication
+@using Microsoft.AspNetCore.Authentication.Cookies
+@inject NavigationManager Nav
+
+@* ==================== SIDEBAR / NAVIGATION ==================== *@
 <aside class="sidebar">
 
-    <a class="brand" >
+    <a class="brand">
         <button class="humberger" type="button"
                 aria-label="Toggle sidebar" aria-expanded="true">
             <span></span><span></span><span></span>
@@ -58,7 +62,9 @@
             <div class="dropdown sidebar-user-menu">
                 <button class="iconbtn dropdown-trigger" type="button"
                         aria-label="Account menu" aria-expanded="false"
-                        data-dropdown-trigger>⋯</button>
+                        data-dropdown-trigger>
+                    ⋯
+                </button>
                 <div class="dropdown-menu dropdown-menu-end" role="menu">
                     <a role="menuitem" href="/profile">My profile</a>
                     <a role="menuitem" href="/settings">Settings</a>
@@ -66,8 +72,7 @@
                             onclick="toast('Account details are available in your profile')">
                         Account details
                     </button>
-                    <button role="menuitem" type="button"
-                            onclick="toast('Sign out is a demo action; authentication is not connected')">
+                    <button role="menuitem" type="button" @onclick="LogoutAsync">
                         Sign out
                     </button>
                 </div>
@@ -75,3 +80,17 @@
         </div>
     </div>
 </aside>
+
+@code {
+
+    [CascadingParameter]
+    private HttpContext HttpContext { get; set; } = default!;
+    [Inject] private IJSRuntime JS { get; set; } = default!;
+
+    private async Task LogoutAsync()
+    {
+        await HttpContext.SignOutAsync(CookieAuthenticationDefaults.AuthenticationScheme);
+        await JS.InvokeVoidAsync("toast", "You Have Been Successfully Signed out");
+        Nav.NavigateTo("/login", forceLoad: true);
+    }
+}
