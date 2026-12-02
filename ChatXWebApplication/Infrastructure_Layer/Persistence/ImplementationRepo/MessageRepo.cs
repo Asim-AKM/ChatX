@@ -14,6 +14,11 @@ namespace Infrastructure_Layer.Persistence.ImplementationRepo
             _context = context;
         }
 
+        public async Task<List<Message>> GetAllMessagesByConversationIdAsync(Guid ConversationID)
+        {
+            return await _context.Messages.Where(m => m.ConversationId == ConversationID).OrderBy(m => m.SentAt).AsNoTracking().ToListAsync();
+        }
+
         public async Task<List<Message>> GetMessagesByConversationIdAsync(Guid UserID,Guid ConversationID)
         {
             return await _context.Messages.Where(m => m.ConversationId == ConversationID && m.SenderId == UserID).OrderBy(m => m.SentAt).AsNoTracking().ToListAsync();

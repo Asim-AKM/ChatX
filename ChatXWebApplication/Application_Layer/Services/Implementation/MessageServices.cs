@@ -1,5 +1,6 @@
 ﻿using Application_Layer.DTO_s.Response;
 using Application_Layer.Services.Interfaces;
+using Core_Layer.Entities;
 using Core_Layer.InterfaceRepositories.UnitOfWorkInterface;
 
 namespace Application_Layer.Services.Implementation
@@ -19,57 +20,22 @@ namespace Application_Layer.Services.Implementation
             if (UserBID == Guid.Empty)
                 throw new ArgumentException("UserBID cannot be empty.");
 
-            if (ConversationID == Guid.Empty)
+            if (ConversationID is null || ConversationID == Guid.Empty)
             {
 
                 var conversationID = await _unitOfWork.ConversationRepo.FindPrivateConversationIdAsync(UserAID, UserBID);
                 var Openmessages = await _unitOfWork.MessageRepo.GetMessagesByConversationIdAsync(UserAID, conversationID.Value);
                 if (Openmessages == null)
-                    return null!;
-
-                List<MessagesResponse> messagesResp = new List<MessagesResponse>();
-
-                foreach (var message in Openmessages)
-                {
-                    MessagesResponse response = new MessagesResponse
-                    {
-                        MessageID = message.Id,
-                        ConversationID = message.ConversationId,
-                        SenderID = message.SenderId,
-                        Content = message.Content,
-                        SentAt = message.SentAt,
-                        EditedAt = message.EditedAt,
-                        DeletedAt = message.DeletedAt
-                    };
-                    messagesResp.Add(response);
-                }
-
-                return messagesResp;
+                    return new List<MessagesResponse>();
+                return MapToResponse(Openmessages);
             }
 
             var messages = await _unitOfWork.MessageRepo.GetMessagesByConversationIdAsync(UserAID, ConversationID!.Value);
 
             if (messages == null)
-                return null!;
+                return new List<MessagesResponse>();
 
-            List<MessagesResponse> messagesResponse = new List<MessagesResponse>();
-
-            foreach (var message in messages)
-            {
-                MessagesResponse response = new MessagesResponse
-                {
-                    MessageID = message.Id,
-                    ConversationID = message.ConversationId,
-                    SenderID = message.SenderId,
-                    Content = message.Content,
-                    SentAt = message.SentAt,
-                    EditedAt = message.EditedAt,
-                    DeletedAt = message.DeletedAt
-                };
-                messagesResponse.Add(response);
-            }
-
-            return messagesResponse;
+            return MapToResponse(messages);
         }
 
         public async Task<List<MessagesResponse>> GetMessagesOfUser2Async(Guid UserAID, Guid UserBID, Guid? ConversationID)
@@ -79,56 +45,62 @@ namespace Application_Layer.Services.Implementation
             if (UserBID == Guid.Empty)
                 throw new ArgumentException("UserBID cannot be empty.");
 
-            if (ConversationID == Guid.Empty)
+            if (ConversationID is null || ConversationID == Guid.Empty)
+            {
+
+                var conversationID = await _unitOfWork.ConversationRepo.FindPrivateConversationIdAsync(UserAID, UserBID);
+                var Openmessages = await _unitOfWork.MessageRepo.GetAllMessagesByConversationIdAsync(conversationID.Value);
+                if (Openmessages == null)
+                    return new List<MessagesResponse>();
+                return MapToResponse(Openmessages);
+            }
+
+            var messages = await _unitOfWork.MessageRepo.GetMessagesByConversationIdAsync(UserBID, ConversationID!.Value);
+
+            if (messages == null)
+                return new List<MessagesResponse>();
+
+            return MapToResponse(messages);
+        }
+
+        public async Task<List<MessagesResponse>> GetMessagesOfUsersAsync(Guid UserAID, Guid UserBID, Guid? ConversationID)
+        {
+            if (UserAID == Guid.Empty)
+                throw new ArgumentException("UserAID cannot be empty.");
+            if (UserBID == Guid.Empty)
+                throw new ArgumentException("UserBID cannot be empty.");
+
+            if (ConversationID is null || ConversationID == Guid.Empty)
             {
 
                 var conversationID = await _unitOfWork.ConversationRepo.FindPrivateConversationIdAsync(UserAID, UserBID);
                 var Openmessages = await _unitOfWork.MessageRepo.GetMessagesByConversationIdAsync(UserBID, conversationID.Value);
+
                 if (Openmessages == null)
-                    return null!;
-
-                List<MessagesResponse> messagesResp = new List<MessagesResponse>();
-
-                foreach (var message in Openmessages)
-                {
-                    MessagesResponse response = new MessagesResponse
-                    {
-                        MessageID = message.Id,
-                        ConversationID = message.ConversationId,
-                        SenderID = message.SenderId,
-                        Content = message.Content,
-                        SentAt = message.SentAt,
-                        EditedAt = message.EditedAt,
-                        DeletedAt = message.DeletedAt
-                    };
-                    messagesResp.Add(response);
-                }
-
-                return messagesResp;
+                    return new List<MessagesResponse>();
+                return MapToResponse(Openmessages);
             }
-            var messages = await _unitOfWork.MessageRepo.GetMessagesByConversationIdAsync(UserBID, ConversationID!.Value);
+
+            var messages = await _unitOfWork.MessageRepo.GetAllMessagesByConversationIdAsync(ConversationID!.Value);
 
             if (messages == null)
-                return null!;
+                return new List<MessagesResponse>();
 
-            List<MessagesResponse> messagesResponse = new List<MessagesResponse>();
+            return MapToResponse(messages);
+        }
 
-            foreach (var message in messages)
+        private static List<MessagesResponse> MapToResponse(List<Message> messages)
+        {
+            return messages.Select(m => new MessagesResponse
             {
-                MessagesResponse response = new MessagesResponse
-                {
-                    MessageID = message.Id,
-                    ConversationID = message.ConversationId,
-                    SenderID = message.SenderId,
-                    Content = message.Content,
-                    SentAt = message.SentAt,
-                    EditedAt = message.EditedAt,
-                    DeletedAt = message.DeletedAt
-                };
-                messagesResponse.Add(response);
-            }
-
-            return messagesResponse;
+                MessageID = m.Id,
+                ConversationID = m.ConversationId,
+                SenderID = m.SenderId,
+                Content = m.Content,
+                SentAt = m.SentAt,
+                EditedAt = m.EditedAt,
+                DeletedAt = m.DeletedAt
+            }).ToList();
         }
     }
 }
