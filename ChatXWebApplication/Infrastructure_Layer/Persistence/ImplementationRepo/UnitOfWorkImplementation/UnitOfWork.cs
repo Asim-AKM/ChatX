@@ -1,6 +1,6 @@
 ﻿using Core_Layer.InterfaceRepositories;
 using Core_Layer.InterfaceRepositories.UnitOfWorkInterface;
-using Infrastructure_Layer.Data.ApplicationDbContext;
+using Infrastructure_Layer.Data;
 
 namespace Infrastructure_Layer.Persistence.ImplementationRepo.UnitOfWorkImplementation
 {
@@ -12,14 +12,16 @@ namespace Infrastructure_Layer.Persistence.ImplementationRepo.UnitOfWorkImplemen
 
         public IUserRepo UserRepo { get; private set; }
         public IConversationRepo ConversationRepo { get; private set; }
-
-
+        public IMessageRepo MessageRepo { get; private set; }
+        public IConversationMemberRepo ConversationMemberRepo { get; private set; }
 
         public UnitOfWork(AppDbContext context)
         {
             _context = context;
             UserRepo = new UserRepo(_context);
             ConversationRepo = new ConversationRepo(_context);
+            MessageRepo = new MessageRepo(_context);
+            ConversationMemberRepo = new ConversationMemberRepo(_context);
         }
             
         public async Task ExecuteInTransactionAsync(Func<Task> operation, bool autosaveChanges = true)

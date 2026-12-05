@@ -10,7 +10,9 @@ namespace Core_Layer.InterfaceRepositories.UnitOfWorkInterface
     {
          IUserRepo UserRepo { get; }
         IConversationRepo ConversationRepo { get; }
-        
+        IMessageRepo MessageRepo { get; }
+        IConversationMemberRepo ConversationMemberRepo { get; }
+
         Task<int> SaveChangesAsync();
         Task ExecuteInTransactionAsync(Func<Task> operation, bool autosaveChanges = true);
     }

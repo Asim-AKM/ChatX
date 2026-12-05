@@ -1,12 +1,10 @@
 ﻿using Application_Layer.Conversation;
 using Application_Layer.Services.Implementation;
-using Application_Layer.Services.Interfaces;
-using ChatX.Application.Conversations;
-﻿using Application_Layer.Services.Implementation;
 using Application_Layer.Services.Implementation.JWT;
 using Application_Layer.Services.Interfaces;
 using Application_Layer.Services.Interfaces.IJWT;
 using Application_Layer.Utililties;
+using ChatX.Application.Conversations;
 using ChatX.Application.Validators;
 using FluentValidation;
 using FluentValidation.AspNetCore;
@@ -24,7 +22,8 @@ namespace Application_Layer.DI_Registration
             .AddScoped<IConversationService, ConversationService>()
             .AddScoped<IConversationAccessGuard, ConversationAccessGuard>()
             .AddScoped<IJWTService, JWTService>()
-            .AddScoped<ImageUpload>();
+            .AddScoped<ImageUpload>()
+            .AddScoped<IMessageServices, MessageServices>();
     }
 
 }

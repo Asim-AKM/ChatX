@@ -3,15 +3,15 @@
 @attribute [Authorize]
 @using System.Security.Claims
 @using Application_Layer.Common
-@using Microsoft.AspNetCore.Authorization
-@using Microsoft.AspNetCore.Components.Authorization
-@using Application_Layer.Conversation
 @using Application_Layer.DTO_s.Request
 @using Application_Layer.DTO_s.Response
 @using Application_Layer.Services.Interfaces
+@using Microsoft.AspNetCore.Authorization
+@using Microsoft.AspNetCore.Components.Authorization
 @inject AuthenticationStateProvider AuthProvider
 @inject IUserServices UserServices
 @inject IConversationService ConversationService
+@inject IMessageServices _messageService
 @inject NavigationManager Navigation
 
 @* ==================== CHATS PAGE SECTION ==================== *@
@@ -117,26 +117,35 @@
             @* ---- Message history (static for now, next task) ---- *@
             <div class="messages" id="messages">
                 <div class="dayline">TODAY</div>
+             
+                @if (_messages.Count == 0)
+                {
+                    <p style="text-align:center;color:#888;">Start Your Conversation</p>
+                }
+                else
+                {
+                    
+                    @foreach (var item in _messages)
+                    {
+                        var isMine = item.SenderID == currentUserId;
 
-                <div class="bubble">
-                    Hey Sarah! How is your project going?
-                    <small>10:24 AM</small>
-                </div>
+                        @if (isMine)
+                        {
+                            <div class="bubble mine" @key="item.MessageID" >
+                                <p>@item.Content</p>
+                                <small>@item.SentAt.ToString("hh:mm tt") ✓✓</small>
+                            </div>
+                        }
+                        else
+                        {
+                            <div class="bubble" @key="item.MessageID" >
+                                <p>@item.Content</p>
+                                <small>@item.SentAt.ToString("hh:mm tt")</small>
+                            </div>
+                        }
+                    }
+                }
 
-                <div class="bubble mine">
-                    It's going well! I'm polishing the new ChatX UI.
-                    <small>10:26 AM · ✓✓</small>
-                </div>
-
-                <div class="bubble">
-                    Nice! Are we still meeting today?
-                    <small>10:27 AM</small>
-                </div>
-
-                <div class="bubble mine">
-                    Yes, absolutely. I'll share the latest design before then.
-                    <small>10:28 AM · ✓✓ Read</small>
-                </div>
             </div>
 
             @* ==================== MESSAGE COMPOSER ==================== *@
@@ -185,6 +194,11 @@
     private bool starting;
     private string searchText = "";
     private string? chatError;
+    private Guid currentUserId;
+
+    private List<ConversationResponse> _conversations = new();
+    private List<MessagesResponse> _messages = new();
+
 
     private ConversationParticipant? Other => conversation?.Participants.FirstOrDefault();
     private string ActiveName => Other?.DisplayName ?? "Select a user";
@@ -196,20 +210,12 @@
                 (u.DisplayName ?? "").Contains(searchText, StringComparison.OrdinalIgnoreCase) ||
                 (u.UserName ?? "").Contains(searchText, StringComparison.OrdinalIgnoreCase));
 
-    // Login ke waqt jo NameIdentifier claim bani thi, usi se user ki Id parho
-    private async Task<Guid> GetCurrentUserIdAsync()
-    {
-        var state = await AuthProvider.GetAuthenticationStateAsync();
-        var value = state.User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
-
-        return Guid.TryParse(value, out var id) ? id : Guid.Empty;
-    }
 
     protected override async Task OnInitializedAsync()
     {
         try
         {
-            var currentUserId = await GetCurrentUserIdAsync();
+            currentUserId = await GetCurrentUserIdAsync();
             var all = await UserServices.GetUsersAsync();
 
             // apne aap ko list mein nahi dikhana
@@ -230,15 +236,16 @@
     protected override async Task OnParametersSetAsync()
     {
         conversation = null;
+        _messages.Clear();
 
         if (ConversationId is null) return;
 
         chatError = null;
         try
         {
-            var currentUserId = await GetCurrentUserIdAsync();
-            conversation = await ConversationService.GetConversationByIdAsync(
-                currentUserId, ConversationId.Value);
+            currentUserId = await GetCurrentUserIdAsync();
+            conversation = await ConversationService.GetConversationByIdAsync(currentUserId, ConversationId.Value);
+            await LoadMessagesAsync(ConversationId);
         }
         catch (ConversationAccessDeniedException)
         {
@@ -260,12 +267,11 @@
 
         try
         {
-            var currentUserId = await GetCurrentUserIdAsync();
-            var started = await ConversationService.StartConversationAsync(
-                currentUserId,
-                new ConversationRequest { ParticipantId = user.UserID });
+            currentUserId = await GetCurrentUserIdAsync();
+            var started = await ConversationService.StartConversationAsync(currentUserId, new ConversationRequest { ParticipantId = user.UserID });
 
             Navigation.NavigateTo($"/messages/{started.ConversationId}");
+  
         }
         catch (Exception ex) when (ex is FluentValidation.ValidationException or InvalidOperationException)
         {
@@ -277,6 +283,13 @@
         }
     }
 
+    private async Task LoadMessagesAsync(Guid? ConversationID)
+    {
+        if (Other is null)
+            return;
+        Guid LoggedInUserId = await GetCurrentUserIdAsync();
+        _messages = await _messageService.GetMessagesOfUsersAsync(LoggedInUserId, Other.UserId, ConversationID);
+    }
     private static string Initials(string? name)
     {
         var parts = (name ?? "").Split(' ', StringSplitOptions.RemoveEmptyEntries);
@@ -292,5 +305,14 @@
     {
         var colors = new[] { "", "green", "purple", "orange", "pink" };
         return colors[Math.Abs(userId.GetHashCode()) % colors.Length];
+    }
+
+    // Login ke waqt jo NameIdentifier claim bani thi, usi se user ki Id parho
+    private async Task<Guid> GetCurrentUserIdAsync()
+    {
+        var state = await AuthProvider.GetAuthenticationStateAsync();
+        var value = state.User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+
+        return Guid.TryParse(value, out var id) ? id : Guid.Empty;
     }
 }

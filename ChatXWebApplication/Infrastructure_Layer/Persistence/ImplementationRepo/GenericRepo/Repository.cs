@@ -1,6 +1,6 @@
 ﻿using Core_Layer.Entities;
 using Core_Layer.InterfaceRepositories.IGenericRepo;
-using Infrastructure_Layer.Data.ApplicationDbContext;
+using Infrastructure_Layer.Data;
 using Microsoft.EntityFrameworkCore;
 using System;
 using System.Collections.Generic;

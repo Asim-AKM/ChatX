@@ -21,7 +21,7 @@ public class ConversationService : IConversationService
     private readonly IValidator<GetConversationsRequest> _validator2;
     private readonly IConversationAccessGuard _guard;
 
-    public ConversationService( IUnitOfWork uow, IValidator<ConversationRequest> validator, IConversationAccessGuard guard, IValidator<GetConversationsRequest> validator2)
+    public ConversationService(IUnitOfWork uow, IValidator<ConversationRequest> validator, IConversationAccessGuard guard, IValidator<GetConversationsRequest> validator2)
     {
 
         _uow = uow;
@@ -54,10 +54,23 @@ public class ConversationService : IConversationService
         {
             var now = DateTime.UtcNow;
             var conversation = new Conversation { CreatedAt = now, IsActive = true };
-            var members = new List<ConversationMember> {
+            var members = new List<ConversationMember>
+            {
+                new ConversationMember
+                    {
+                       ConversationId = conversation.ConversationId,
+                       UserId = currentUserId,
+                       JoinedAt = now,
+                       IsActive = true
+                    },
 
-            new ConversationMember { ConversationId = conversation.ConversationId, UserId = currentUserId, JoinedAt = now, IsActive = true },
-            new ConversationMember { ConversationId = conversation.ConversationId, UserId = request.ParticipantId, JoinedAt = now, IsActive = true }
+                new ConversationMember
+                   {
+                       ConversationId = conversation.ConversationId,
+                       UserId = request.ParticipantId,
+                       JoinedAt = now,
+                       IsActive = true
+                   }
             };
 
             await _uow.ConversationRepo.AddConversationAsync(conversation, members);
@@ -68,20 +81,20 @@ public class ConversationService : IConversationService
         var participant = await _uow.UserRepo.GetByIdAsync(request.ParticipantId);
 
         var participants = new List<ConversationParticipant>
-{
-    new ConversationParticipant
-    {
-        UserId = currentUser.UserId,
-        DisplayName = currentUser.UserName,
-        ProfileImageUrl = currentUser.ProfileImageUrl
-    },
-    new ConversationParticipant
-    {
-        UserId = participant.UserId,
-        DisplayName = participant.UserName,
-        ProfileImageUrl = participant.ProfileImageUrl
-    }
-};
+        {
+            new ConversationParticipant
+            {
+                UserId = currentUser.UserId,
+                DisplayName = currentUser.UserName,
+                ProfileImageUrl = currentUser.ProfileImageUrl
+            },
+            new ConversationParticipant
+            {
+                 UserId = participant.UserId,
+                 DisplayName = participant.UserName,
+                 ProfileImageUrl = participant.ProfileImageUrl
+            }
+        };
 
         return new ConversationResponse
         {
@@ -121,8 +134,7 @@ public class ConversationService : IConversationService
 
     }
 
-    public async Task<PagedResult<ConversationResponse>> GetConversationsAsync(
-    Guid currentUserId, GetConversationsRequest request)
+    public async Task<PagedResult<ConversationResponse>> GetConversationsAsync(Guid currentUserId, GetConversationsRequest request)
     {
         await _validator2.ValidateAndThrowAsync(request);
 
