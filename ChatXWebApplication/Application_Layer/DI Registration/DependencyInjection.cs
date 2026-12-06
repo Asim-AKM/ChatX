@@ -11,6 +11,7 @@ using ChatX.Application.Validators;
 using FluentValidation;
 using FluentValidation.AspNetCore;
 using Microsoft.Extensions.DependencyInjection;
+using ChatXWebApp.Services;
 
 namespace Application_Layer.DI_Registration
 {
@@ -24,7 +25,9 @@ namespace Application_Layer.DI_Registration
             .AddScoped<IConversationService, ConversationService>()
             .AddScoped<IConversationAccessGuard, ConversationAccessGuard>()
             .AddScoped<IJWTService, JWTService>()
-            .AddScoped<ImageUpload>();
+            .AddScoped<ImageUpload>()
+           .AddScoped<ToastService>();
+
     }
 
 }

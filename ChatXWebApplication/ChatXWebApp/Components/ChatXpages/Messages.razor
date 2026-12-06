@@ -3,6 +3,7 @@
 @attribute [Authorize]
 @using System.Security.Claims
 @using Application_Layer.Common
+@using ChatXWebApp.Services
 @using Microsoft.AspNetCore.Authorization
 @using Microsoft.AspNetCore.Components.Authorization
 @using Application_Layer.Conversation
@@ -13,6 +14,7 @@
 @inject IUserServices UserServices
 @inject IConversationService ConversationService
 @inject NavigationManager Navigation
+@inject ToastService Toasts
 
 @* ==================== CHATS PAGE SECTION ==================== *@
 <section class="screen" id="chats">
@@ -36,6 +38,7 @@
             </div>
 
             <div class="filters">
+                
                 <button class="active" type="button">All</button>
                 <button type="button" disabled title="Coming soon">Unread</button>
                 <button type="button" disabled title="Coming soon">Groups</button>
@@ -77,7 +80,6 @@
                 <div class="avatar" id="activeAvatar">@Initials(ActiveName)</div>
                 <div class="person-info">
                     <strong id="activeName">@ActiveName</strong>
-                    <small id="activeStatus" class="@(chatError is null ? "" : "text-danger")">@(chatError ?? "")</small>
                 </div>
 
                 <button class="iconbtn"
@@ -85,6 +87,7 @@
                         title="Search in conversation">
                     ⌖
                 </button>
+                
 
                 @* ---- Conversation actions dropdown ---- *@
                 <div class="dropdown">
@@ -116,28 +119,36 @@
 
             @* ---- Message history (static for now, next task) ---- *@
             <div class="messages" id="messages">
-                <div class="dayline">TODAY</div>
+                @if (chatLoading)
+                {
+                    <Spinner Text="Loading chat..." />
+                }
+                else
+                {
+                    <div class="dayline">TODAY</div>
 
-                <div class="bubble">
-                    Hey Sarah! How is your project going?
-                    <small>10:24 AM</small>
-                </div>
+                    <div class="bubble">
+                        Hey Sarah! How is your project going?
+                        <small>10:24 AM</small>
+                    </div>
 
-                <div class="bubble mine">
-                    It's going well! I'm polishing the new ChatX UI.
-                    <small>10:26 AM · ✓✓</small>
-                </div>
+                    <div class="bubble mine">
+                        It's going well! I'm polishing the new ChatX UI.
+                        <small>10:26 AM · ✓✓</small>
+                    </div>
 
-                <div class="bubble">
-                    Nice! Are we still meeting today?
-                    <small>10:27 AM</small>
-                </div>
+                    <div class="bubble">
+                        Nice! Are we still meeting today?
+                        <small>10:27 AM</small>
+                    </div>
 
-                <div class="bubble mine">
-                    Yes, absolutely. I'll share the latest design before then.
-                    <small>10:28 AM · ✓✓ Read</small>
-                </div>
+                    <div class="bubble mine">
+                        Yes, absolutely. I'll share the latest design before then.
+                        <small>10:28 AM · ✓✓ Read</small>
+                    </div>
+                }
             </div>
+                
 
             @* ==================== MESSAGE COMPOSER ==================== *@
             <form class="composer" id="messageForm">
@@ -170,6 +181,8 @@
                        placeholder="Write a message..." maxlength="4000" />
 
                 <button aria-label="Send message" class="send" type="submit">➤</button>
+
+               
             </form>
         </section>
     </div>
@@ -184,7 +197,8 @@
     private bool loading = true;
     private bool starting;
     private string searchText = "";
-    private string? chatError;
+    private bool chatLoading;
+    private Guid? startingUserId;
 
     private ConversationParticipant? Other => conversation?.Participants.FirstOrDefault();
     private string ActiveName => Other?.DisplayName ?? "Select a user";
@@ -210,6 +224,7 @@
         try
         {
             var currentUserId = await GetCurrentUserIdAsync();
+            await Task.Delay(1500);
             var all = await UserServices.GetUsersAsync();
 
             // apne aap ko list mein nahi dikhana
@@ -217,7 +232,7 @@
         }
         catch (Exception ex)
         {
-            chatError = ex.Message;
+            Toasts.Error("Users cannot be loaded: " + ex.Message);
             Console.WriteLine(ex);
         }
         finally
@@ -233,7 +248,6 @@
 
         if (ConversationId is null) return;
 
-        chatError = null;
         try
         {
             var currentUserId = await GetCurrentUserIdAsync();
@@ -242,11 +256,11 @@
         }
         catch (ConversationAccessDeniedException)
         {
-            chatError = "You Are Not Member of this Conversation.";
+            Toasts.Error("You Are Not Member of this Conversation."); 
         }
         catch (Exception ex)
         {
-            chatError = ex.Message;
+            Toasts.Error("Chat cannot be loaded.");
             Console.WriteLine(ex);
         }
     }
@@ -256,24 +270,37 @@
     {
         if (starting) return;
         starting = true;
-        chatError = null;
+        startingUserId = user.UserID;
 
         try
         {
+
+           
             var currentUserId = await GetCurrentUserIdAsync();
+
             var started = await ConversationService.StartConversationAsync(
                 currentUserId,
                 new ConversationRequest { ParticipantId = user.UserID });
 
             Navigation.NavigateTo($"/messages/{started.ConversationId}");
         }
-        catch (Exception ex) when (ex is FluentValidation.ValidationException or InvalidOperationException)
+        catch (FluentValidation.ValidationException ex)
         {
-            chatError = ex.Message;
+            Toasts.Error(ex.Errors.FirstOrDefault()?.ErrorMessage ?? "Invalid request.");
+        }
+        catch (InvalidOperationException ex)
+        {
+            Toasts.Error(ex.Message);
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine(ex);
+            Toasts.Error("Chat Can not Start . Try Again");
         }
         finally
         {
             starting = false;
+			startingUserId = null;
         }
     }
 
