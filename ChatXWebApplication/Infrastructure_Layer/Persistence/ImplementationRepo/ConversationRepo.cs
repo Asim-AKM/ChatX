@@ -1,8 +1,7 @@
-﻿
-using Core_Layer.Entities;
+﻿using Core_Layer.Entities;
 using Core_Layer.Entities.Model;
 using Core_Layer.InterfaceRepositories;
-using Infrastructure_Layer.Data.ApplicationDbContext;
+using Infrastructure_Layer.Data;
 using Infrastructure_Layer.Persistence.ImplementationRepo.GenericRepo;
 using Microsoft.EntityFrameworkCore;
 

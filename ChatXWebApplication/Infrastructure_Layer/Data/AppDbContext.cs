@@ -1,7 +1,7 @@
 ﻿using Core_Layer.Entities;
 using Microsoft.EntityFrameworkCore;
 
-namespace Infrastructure_Layer.Data.ApplicationDbContext
+namespace Infrastructure_Layer.Data
 {
     public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(options)
     {
