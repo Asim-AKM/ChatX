@@ -1,4 +1,5 @@
-﻿@inherits LayoutComponentBase
+﻿@using ChatXWebApp.Components.ChatXpages
+@inherits LayoutComponentBase
 
 @* ==================== APP LAYOUT ==================== *@
 <div class="app">
@@ -24,3 +25,5 @@
 
 @* Global toast placeholder *@
 <div class="toast hidden" id="toast"></div>
+
+<ToastContainer @rendermode="InteractiveServer" />

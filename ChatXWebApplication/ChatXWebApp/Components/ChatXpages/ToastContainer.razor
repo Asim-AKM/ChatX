@@ -1,0 +1,51 @@
+﻿@using ChatXWebApp.Services
+@inject ToastService Toasts
+@implements IDisposable
+<style>
+    .toast-stack {
+        position: fixed;
+        top: 16px;
+        right: 16px;
+        z-index: 2000;
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+    }
+
+    .app-toast {
+        padding: 10px 16px;
+        border-radius: 8px;
+        color: #fff;
+        cursor: pointer;
+        box-shadow: 0 4px 12px rgba(0,0,0,.2);
+        min-width: 220px;
+    }
+
+        .app-toast.success {
+            background: #198754;
+        }
+
+        .app-toast.error {
+            background: #dc3545;
+        }
+
+        .app-toast.info {
+            background: #0d6efd;
+        }
+</style>
+<div class="toast-stack">
+    @foreach (var t in Toasts.Items)
+    {
+        <div class="app-toast @t.Type.ToString().ToLower()" @onclick="() => Toasts.Remove(t.Id)">
+            @t.Text
+        </div>
+    }
+</div>
+
+@code {
+    protected override void OnInitialized() => Toasts.OnChange += Refresh;
+
+    private void Refresh() => InvokeAsync(StateHasChanged);
+
+    public void Dispose() => Toasts.OnChange -= Refresh;
+}

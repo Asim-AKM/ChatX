@@ -9,6 +9,34 @@
 
 @* ==================== AUTHENTICATION LAYOUT ==================== *@
 <div class="authwrap">
+    @if (!string.IsNullOrEmpty(_error))
+    {
+        <style>
+            .login-toast {
+                position: fixed;
+                top: 16px;
+                right: 16px;
+                z-index: 2000;
+                padding: 10px 16px;
+                border-radius: 8px;
+                color: #fff;
+                background: #dc3545;
+                min-width: 220px;
+                box-shadow: 0 4px 12px rgba(0, 0, 0, .2);
+                animation: login-toast-fade 0.4s ease 4s forwards;
+            }
+
+            @@keyframes login-toast-fade {
+                to {
+                    opacity: 0;
+                    visibility: hidden;
+                    transform: translateY(-8px);
+                }
+            }
+        </style>
+
+        <div class="login-toast">@_error</div>
+    }
 
     @* ==================== HERO / BRAND INTRODUCTION ==================== *@
     <section class="authvisual">
@@ -61,7 +89,39 @@
                     <label>Password</label>
                     <InputText @bind-Value="Input.Password" placeholder="Enter your password" required="" type="password" />
                 </div>
-                <button class="btn primary full" type="submit">Create account</button>
+                <style>
+                    .btn-spinner {
+                        display: none;
+                        width: 16px;
+                        height: 16px;
+                        margin-right: 8px;
+                        border: 2px solid rgba(255, 255, 255, .5);
+                        border-top-color: #fff;
+                        border-radius: 50%;
+                        vertical-align: -3px;
+                        animation: btn-spin .7s linear infinite;
+                    }
+
+                    button.is-loading {
+                        pointer-events: none;
+                        opacity: .8;
+                    }
+
+                        button.is-loading .btn-spinner {
+                            display: inline-block;
+                        }
+
+                    @@keyframes btn-spin {
+                        to {
+                            transform: rotate(360deg);
+                        }
+                    }
+                </style>
+                <button class="btn primary full" type="submit"
+                        onclick="if (this.form.checkValidity()) this.classList.add('is-loading')">
+                    <span class="btn-spinner"></span>
+                    Create account
+                </button>
             </EditForm>
             
             <div class="authswitch">
@@ -83,12 +143,24 @@
 
 @code {
     [SupplyParameterFromForm]
-    private RegisterUserRequest Input { get; set; }= new();
-    private string Message { get; set; }
+    private RegisterUserRequest Input { get; set; } = new();
+
+    private string? _error;
+
     private async Task UserRegistrationAsync()
     {
         var response = await AuthService.RegisterUserAsync(Input);
-        Message = response;
-        Nav.NavigateTo("/login");
+
+        if (!IsSuccess(response))
+        {
+            _error = response;      
+            return;
+        }
+
+        Nav.NavigateTo("/login?registered=true");
     }
+
+    private static bool IsSuccess(string? response) =>
+        response is not null &&
+        response.Contains("success", StringComparison.OrdinalIgnoreCase);
 }

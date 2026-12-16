@@ -1,0 +1,11 @@
+﻿<div class="spinner-wrap">
+    <div class="spinner"></div>
+    @if (!string.IsNullOrEmpty(Text))
+    {
+        <span>@Text</span>
+    }
+</div>
+
+@code {
+    [Parameter] public string? Text { get; set; }
+}
