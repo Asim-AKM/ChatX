@@ -24,7 +24,7 @@ namespace Application_Layer.DI_Registration
             .AddScoped<IConversationAccessGuard, ConversationAccessGuard>()
             .AddScoped<IJWTService, JWTService>()
             .AddScoped<ImageUpload>()
-           .AddScoped<ToastService>();
+            .AddScoped<ToastService>()
             .AddScoped<IMessageServices, MessageServices>();
     }
 

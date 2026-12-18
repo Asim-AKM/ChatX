@@ -6,6 +6,7 @@
 @using Application_Layer.DTO_s.Request
 @using Application_Layer.DTO_s.Response
 @using Application_Layer.Services.Interfaces
+@using ChatXWebApp.Services
 @using Microsoft.AspNetCore.Authorization
 @using Microsoft.AspNetCore.Components.Authorization
 @inject AuthenticationStateProvider AuthProvider
@@ -133,14 +134,14 @@
 
                         @if (isMine)
                         {
-                            <div class="bubble mine" @key="item.MessageID" >
+                            <div class="bubble mine" @key="item.MessageID">
                                 <p>@item.Content</p>
                                 <small>@item.SentAt.ToString("hh:mm tt") ✓✓</small>
                             </div>
                         }
                         else
                         {
-                            <div class="bubble" @key="item.MessageID" >
+                            <div class="bubble" @key="item.MessageID">
                                 <p>@item.Content</p>
                                 <small>@item.SentAt.ToString("hh:mm tt")</small>
                             </div>
@@ -177,11 +178,10 @@
                     </div>
                 </div>
 
-                <input type="text" autocomplete="off" enterkeyhint="send"
-                       aria-label="Write a message" id="messageInput"
-                       placeholder="Write a message..." maxlength="4000" />
+                <InputText type="text" autocomplete="off" enterkeyhint="send" aria-label="Write a message" id="messageInput"
+                       placeholder="Write a message..." @bind-Value="messagesend.Content"  maxlength="4000" />
 
-                <button aria-label="Send message" class="send" type="submit">➤</button>
+                <button aria-label="Send message" @onclick="SendMessage" class="send" type="button">➤</button>
 
                
             </form>
@@ -200,9 +200,11 @@
     private string searchText = "";
     private string? chatError;
     private Guid currentUserId;
+    private Guid startingUserId;
 
     private List<ConversationResponse> _conversations = new();
     private List<MessagesResponse> _messages = new();
+    private MessagesResponse messagesend = new();
 
 
     private ConversationParticipant? Other => conversation?.Participants.FirstOrDefault();
@@ -253,7 +255,7 @@
         }
         catch (ConversationAccessDeniedException)
         {
-            Toasts.Error("You Are Not Member of this Conversation."); 
+            Toasts.Error("You Are Not Member of this Conversation.");
         }
         catch (Exception ex)
         {
@@ -275,7 +277,7 @@
             var started = await ConversationService.StartConversationAsync(currentUserId, new ConversationRequest { ParticipantId = user.UserID });
 
             Navigation.NavigateTo($"/messages/{started.ConversationId}");
-  
+
         }
         catch (FluentValidation.ValidationException ex)
         {
@@ -293,8 +295,18 @@
         finally
         {
             starting = false;
-			startingUserId = null;
+            startingUserId = Guid.Empty;
         }
+    }
+
+    private async Task SendMessage()
+    {
+        messagesend.SenderID = await GetCurrentUserIdAsync();
+        messagesend.ConversationID = ConversationId.Value;
+        await _messageService.MessageSent(messagesend);
+        await InvokeAsync(StateHasChanged);
+            
+        
     }
 
     private async Task LoadMessagesAsync(Guid? ConversationID)
