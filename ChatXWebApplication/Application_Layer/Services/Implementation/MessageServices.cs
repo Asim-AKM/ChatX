@@ -1,6 +1,7 @@
 ﻿using Application_Layer.DTO_s.Response;
 using Application_Layer.Services.Interfaces;
 using Core_Layer.Entities;
+using Core_Layer.InterfaceRepositories;
 using Core_Layer.InterfaceRepositories.UnitOfWorkInterface;
 
 namespace Application_Layer.Services.Implementation
@@ -39,7 +40,7 @@ namespace Application_Layer.Services.Implementation
             return MapToResponse(messages);
         }
 
-        public async Task MessageSent(MessagesResponse response)
+        public async Task<MessagesResponse> MessageSent(MessagesResponse response)
         {
             if (response is null) throw new ArgumentNullException(nameof(response));
          
@@ -62,6 +63,16 @@ namespace Application_Layer.Services.Implementation
             };
 
             await _unitOfWork.MessageRepo.CreateAsync(message);
+
+            var msgRes = new MessagesResponse() {
+                MessageID = message.Id,
+                ConversationID=message.ConversationId,
+                Content=message.Content,
+                SenderID=message.SenderId,
+                SentAt=message.SentAt
+            };
+            return msgRes;
+
         }
 
         private static List<MessagesResponse> MapToResponse(List<Message> messages)

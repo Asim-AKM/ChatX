@@ -14,7 +14,10 @@
 @inject IConversationService ConversationService
 @inject IMessageServices _messageService
 @inject NavigationManager Navigation
+@using Microsoft.AspNetCore.SignalR.Client
 @inject ToastService Toasts
+@inject IJSRuntime JS
+
 
 @* ==================== CHATS PAGE SECTION ==================== *@
 <section class="screen" id="chats">
@@ -38,7 +41,7 @@
             </div>
 
             <div class="filters">
-                
+
                 <button class="active" type="button">All</button>
                 <button type="button" disabled title="Coming soon">Unread</button>
                 <button type="button" disabled title="Coming soon">Groups</button>
@@ -87,7 +90,7 @@
                         title="Search in conversation">
                     ⌖
                 </button>
-                
+
 
                 @* ---- Conversation actions dropdown ---- *@
                 <div class="dropdown">
@@ -120,14 +123,14 @@
             @* ---- Message history (static for now, next task) ---- *@
             <div class="messages" id="messages">
                 <div class="dayline">TODAY</div>
-             
+
                 @if (_messages.Count == 0)
                 {
                     <p style="text-align:center;color:#888;">Start Your Conversation</p>
                 }
                 else
                 {
-                    
+
                     @foreach (var item in _messages)
                     {
                         var isMine = item.SenderID == currentUserId;
@@ -150,7 +153,7 @@
                 }
 
             </div>
-                
+
 
             @* ==================== MESSAGE COMPOSER ==================== *@
             <form class="composer" id="messageForm">
@@ -179,7 +182,7 @@
                 </div>
 
                 <InputText type="text" autocomplete="off" enterkeyhint="send" aria-label="Write a message" id="messageInput"
-                       placeholder="Write a message..." @bind-Value="messagesend.Content"  maxlength="4000" />
+                           placeholder="Write a message..." @bind-Value="messagesend.Content" maxlength="4000" />
 
                 <button aria-label="Send message" @onclick="SendMessage" class="send" type="button">➤</button>
 
@@ -201,10 +204,14 @@
     private string? chatError;
     private Guid currentUserId;
     private Guid startingUserId;
+    private bool _scrollDown;
+
 
     private List<ConversationResponse> _conversations = new();
     private List<MessagesResponse> _messages = new();
     private MessagesResponse messagesend = new();
+    private HubConnection? _hub;
+
 
 
     private ConversationParticipant? Other => conversation?.Participants.FirstOrDefault();
@@ -236,6 +243,52 @@
         finally
         {
             loading = false;
+        }
+    }
+
+    protected async override Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+        {
+            try
+            {
+                currentUserId = await GetCurrentUserIdAsync();   // pakka karne ke liye dobara
+
+                _hub = new HubConnectionBuilder()
+                    .WithUrl(Navigation.ToAbsoluteUri($"/chathub?userId={currentUserId}"))
+                    .WithAutomaticReconnect()
+                    .Build();
+
+                // doosre ka message aaya
+                _hub.On<MessagesResponse>("ReceiveMessage", msg => InvokeAsync(() =>
+                {
+                    if (msg.ConversationID != ConversationId) return;   // doosri chat ka hai
+
+                    _messages.Add(msg);
+                    _scrollDown = true;
+                    StateHasChanged();
+                }));
+
+                // net gaya aur wapis aaya: is dauran ke messages DB se
+                _hub.Reconnected += _ => InvokeAsync(async () =>
+                {
+                    await OnParametersSetAsync();
+                    StateHasChanged();
+                });
+
+                await _hub.StartAsync();
+            }
+            catch (Exception ex)
+            {
+                chatError = "Live connection failed: " + ex.Message;
+                StateHasChanged();
+            }
+        }
+
+        if (_scrollDown)
+        {
+            _scrollDown = false;
+            await JS.InvokeVoidAsync("scrollToBottom", "messages");
         }
     }
 
@@ -303,10 +356,15 @@
     {
         messagesend.SenderID = await GetCurrentUserIdAsync();
         messagesend.ConversationID = ConversationId.Value;
-        await _messageService.MessageSent(messagesend);
+
+        var msgRes = await _messageService.MessageSent(messagesend);
+
+        // SignalR Hub invocation
+        await _hub!.InvokeAsync("SendToUser", Other.UserId, msgRes);
+
+
+
         await InvokeAsync(StateHasChanged);
-            
-        
     }
 
     private async Task LoadMessagesAsync(Guid? ConversationID)
@@ -340,5 +398,9 @@
         var value = state.User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
 
         return Guid.TryParse(value, out var id) ? id : Guid.Empty;
+    }
+    public async ValueTask DisposeAsync()
+    {
+        if (_hub is not null) await _hub.DisposeAsync();
     }
 }
