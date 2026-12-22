@@ -1,5 +1,6 @@
 using Application_Layer.DI_Registration;
 using ChatXWebApp.Components;
+using ChatXWebApp.Components.LoaderComponents;
 using ChatXWebApp.Extentions;
 using ChatXWebApp.Hubs;
 using Infrastructure_Layer.Data.InfraDI_S;
@@ -21,8 +22,9 @@ namespace ChatXWebApp
 
             builder.Services.AddInfrastructureServices(builder.Configuration)
                             .AddApplicationServices()
-                            .AddAuthenticationServices();   // Cookie auth + Authorization + CascadingAuthenticationState
-
+                            .AddAuthenticationServices()   // Cookie auth + Authorization + CascadingAuthenticationState
+                            .AddSingleton<LoaderState>();
+                           
             builder.Services.AddSingleton<IUserIdProvider, QueryStringUserIdProvider>();
 
 
