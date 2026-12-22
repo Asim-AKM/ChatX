@@ -226,6 +226,11 @@ document.addEventListener('keydown', event => {
     }
 });
 
+window.scrollToBottom = (id) => {
+    const el = document.getElementById(id);
+    if (el) el.scrollTop = el.scrollHeight;
+};
+
 
 /* ============================================================
    Theme Preference (Shared Across All Pages)

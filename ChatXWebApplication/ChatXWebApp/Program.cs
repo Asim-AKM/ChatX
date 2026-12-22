@@ -2,7 +2,9 @@ using Application_Layer.DI_Registration;
 using ChatXWebApp.Components;
 using ChatXWebApp.Components.LoaderComponents;
 using ChatXWebApp.Extentions;
+using ChatXWebApp.Hubs;
 using Infrastructure_Layer.Data.InfraDI_S;
+using Microsoft.AspNetCore.SignalR;
 
 namespace ChatXWebApp
 {
@@ -22,6 +24,10 @@ namespace ChatXWebApp
                             .AddApplicationServices()
                             .AddAuthenticationServices()   // Cookie auth + Authorization + CascadingAuthenticationState
                             .AddSingleton<LoaderState>();
+                           
+            builder.Services.AddSingleton<IUserIdProvider, QueryStringUserIdProvider>();
+
+
             var app = builder.Build();
 
             // ---------- Middleware pipeline ----------
@@ -40,6 +46,8 @@ namespace ChatXWebApp
 
             // ---------- Endpoints ----------
             app.MapMinimalAPI();           // /auth/logout
+
+            app.MapHub<ChatHub>("/chathub");
 
             app.MapRazorComponents<App>()
                .AddInteractiveServerRenderMode();
