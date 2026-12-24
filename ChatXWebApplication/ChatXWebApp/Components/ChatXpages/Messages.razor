@@ -361,7 +361,7 @@
 
         // SignalR Hub invocation
         await _hub!.InvokeAsync("SendToUser", Other.UserId, msgRes);
-
+        messagesend.Content = "";
 
 
         await InvokeAsync(StateHasChanged);
