@@ -1,4 +1,4 @@
-﻿@page "/messages/{ConversationId:guid?}"
+@page "/messages/{ConversationId:guid?}"
 @rendermode InteractiveServer
 @attribute [Authorize]
 @using System.Security.Claims
@@ -20,174 +20,206 @@
 
 
 @* ==================== CHATS PAGE SECTION ==================== *@
-<section class="screen" id="chats">
-    <div class="conversation-layout">
+<section class="screen chat-screen" id="chats" @onclick="CloseMessageMenu">
+    <div class="conversation-layout @(ConversationId is null ? "show-list" : "show-chat")">
 
-        @* ==================== USER LIST (from database) ==================== *@
-        <aside class="chatlist" id="chatlist">
+        @* Conversation list *@
+        <aside class="chatlist" id="chatlist" aria-label="Conversations">
             <div class="chatlist-head">
-                <h2>
-                    Messages
-                    <span class="pill">@users.Count</span>
-                </h2>
-                <button class="iconbtn" onclick="location.href='/people'" title="Find people">
-                    ＋
+                <div>
+                    <span class="chat-eyebrow">YOUR INBOX</span>
+                    <h2>Messages <span class="pill">@users.Count</span></h2>
+                </div>
+                <button class="iconbtn new-chat-button" type="button" onclick="location.href='/people'" title="Find people" aria-label="Find people">
+                    <i class="bi bi-pencil-square" aria-hidden="true"></i>
                 </button>
             </div>
 
-            <div class="searchbox">
-                ⌖
-                <input id="chatSearch" @bind="searchText" @bind:event="oninput" placeholder="Search conversations..." />
+            <label class="searchbox chat-search" for="chatSearch">
+                <i class="bi bi-search" aria-hidden="true"></i>
+                <input id="chatSearch" @bind="searchText" @bind:event="oninput" placeholder="Search people or messages..." autocomplete="off" />
+            </label>
+
+            <div class="filters" aria-label="Conversation filters">
+                <button class="active" type="button" aria-current="true">All chats</button>
+                <button type="button" disabled title="Unread filter coming soon">Unread</button>
+                <button type="button" disabled title="Group chats coming soon">Groups</button>
             </div>
 
-            <div class="filters">
-
-                <button class="active" type="button">All</button>
-                <button type="button" disabled title="Coming soon">Unread</button>
-                <button type="button" disabled title="Coming soon">Groups</button>
-            </div>
-
-            <div id="chatRows">
+            <div class="chatlist-section-label">RECENT CONVERSATIONS</div>
+            <div id="chatRows" class="chat-rows">
                 @if (loading)
                 {
-                    <p>Loading...</p>
+                    <div class="chat-list-state">
+                        <span class="chat-loading-dot"></span>
+                        <span>Loading conversations...</span>
+                    </div>
                 }
                 else if (!FilteredUsers.Any())
                 {
-                    <p>No User Found.</p>
+                    <div class="chat-list-state empty-chat-list">
+                        <i class="bi bi-chat-square-text" aria-hidden="true"></i>
+                        <strong>No conversations found</strong>
+                        <span>Try another name or start a new chat.</span>
+                    </div>
                 }
                 else
                 {
                     @foreach (var u in FilteredUsers)
                     {
                         var name = u.DisplayName ?? u.UserName;
-
-                        <div class="chatrow @(u.UserID == Other?.UserId ? "active" : "")"
-                             @onclick="() => OpenChatWithUserAsync(u)">
-                            <div class="avatar @AvatarColor(u.UserID)">@Initials(name)</div>
-                            <div class="person-info">
+                        <button type="button"
+                                class="chatrow @(u.UserID == Other?.UserId ? "active" : "")"
+                                @onclick="() => OpenChatWithUserAsync(u)"
+                                aria-label="Open conversation with @name">
+                            <span class="avatar chat-avatar @AvatarColor(u.UserID)">@Initials(name)</span>
+                            <span class="person-info">
                                 <strong>@name</strong>
                                 <small>@u.UserName</small>
-                            </div>
-                        </div>
+                            </span>
+                            <span class="chatrow-meta">
+                                <i class="bi bi-chevron-right" aria-hidden="true"></i>
+                            </span>
+                        </button>
                     }
                 }
+            </div>
+
+            <div class="chatlist-footer">
+                <span class="footer-status-dot"></span>
+                <span>Your chats, all in one place</span>
             </div>
         </aside>
 
-        @* ==================== ACTIVE CONVERSATION ==================== *@
-        <section class="chatarea" id="chatarea">
-
-            @* ---- Conversation header ---- *@
-            <div class="chathead">
-                <div class="avatar" id="activeAvatar">@Initials(ActiveName)</div>
-                <div class="person-info">
-                    <strong id="activeName">@ActiveName</strong>
-                </div>
-
-                <button class="iconbtn"
-                        onclick="toast('Search in conversation &mdash; UI preview')"
-                        title="Search in conversation">
-                    ⌖
-                </button>
-
-
-                @* ---- Conversation actions dropdown ---- *@
-                <div class="dropdown">
-                    <button class="iconbtn dropdown-trigger" type="button"
-                            aria-label="Conversation options" aria-expanded="false"
-                            data-dropdown-trigger>
-                        ⋯
+        @* Active conversation / empty state *@
+        <section class="chatarea" id="chatarea" aria-label="Active conversation">
+            @if (ConversationId is null)
+            {
+                <div class="chat-welcome-state">
+                    <div class="welcome-icon-wrap">
+                        <i class="bi bi-chat-heart" aria-hidden="true"></i>
+                    </div>
+                    <span class="chat-eyebrow">A LITTLE SPACE TO CONNECT</span>
+                    <h2>Your conversations<br />start here.</h2>
+                    <p>Select someone from your conversations to pick up where you left off, or find a new person to chat with.</p>
+                    <button type="button" class="welcome-action" onclick="location.href='/people'">
+                        <i class="bi bi-person-plus" aria-hidden="true"></i>
+                        Find people
                     </button>
-                    <div class="dropdown-menu dropdown-menu-end" role="menu">
-                        <button role="menuitem" type="button"
-                                onclick="toast('Conversation details (preview)')">
-                            View contact details
+                    <span class="welcome-footnote"><i class="bi bi-stars" aria-hidden="true"></i> Simple, personal and just for you.</span>
+                </div>
+            }
+            else
+            {
+                <div class="chathead">
+                    <button type="button" class="iconbtn mobile-chat-back" aria-label="Back to conversations" onclick="chatXShowConversationList()">
+                        <i class="bi bi-arrow-left" aria-hidden="true"></i>
+                    </button>
+                    <div class="avatar chat-head-avatar" id="activeAvatar">@Initials(ActiveName)</div>
+                    <div class="person-info chat-head-identity">
+                        <strong id="activeName">@ActiveName</strong>
+                        <small>ChatX conversation</small>
+                    </div>
+
+                    <div class="chathead-actions">
+                        <button class="iconbtn" type="button" onclick="toast('Search in conversation — UI preview')" title="Search in conversation" aria-label="Search in conversation">
+                            <i class="bi bi-search" aria-hidden="true"></i>
                         </button>
-                        <button role="menuitem" type="button"
-                                onclick="toast('Conversation muted (preview)')">
-                            Mute conversation
-                        </button>
-                        <button role="menuitem" type="button"
-                                onclick="toast('Conversation search is available above')">
-                            Search messages
-                        </button>
-                        <button role="menuitem" type="button"
-                                onclick="toast('Conversation cleared (preview only)')">
-                            Clear conversation
-                        </button>
+                        <div class="dropdown">
+                            <button class="iconbtn dropdown-trigger" type="button" aria-label="Conversation options" aria-expanded="false" data-dropdown-trigger>
+                                <i class="bi bi-three-dots" aria-hidden="true"></i>
+                            </button>
+                            <div class="dropdown-menu dropdown-menu-end" role="menu">
+                                <button role="menuitem" type="button" onclick="toast('Contact details are a UI preview')"><i class="bi bi-person-lines-fill"></i> View contact details</button>
+                                <button role="menuitem" type="button" onclick="toast('Mute conversation is a UI preview')"><i class="bi bi-bell-slash"></i> Mute conversation</button>
+                                <button role="menuitem" type="button" onclick="toast('Search messages is a UI preview')"><i class="bi bi-search"></i> Search messages</button>
+                                <button role="menuitem" type="button" onclick="toast('Clear conversation is a UI preview')"><i class="bi bi-trash3"></i> Clear conversation</button>
+                            </div>
+                        </div>
                     </div>
                 </div>
-            </div>
 
-            @* ---- Message history (static for now, next task) ---- *@
-            <div class="messages" id="messages">
-                <div class="dayline">TODAY</div>
-
-                @if (_messages.Count == 0)
-                {
-                    <p style="text-align:center;color:#888;">Start Your Conversation</p>
-                }
-                else
-                {
-
-                    @foreach (var item in _messages)
+                <div class="messages" id="messages" aria-live="polite" aria-label="Messages">
+                    <div class="dayline"><span>CONVERSATION</span></div>
+                    @if (_messages.Count == 0)
                     {
-                        var isMine = item.SenderID == currentUserId;
+                        <div class="message-empty-state">
+                            <div class="message-empty-icon"><i class="bi bi-chat-dots" aria-hidden="true"></i></div>
+                            <strong>This is the beginning</strong>
+                            <span>Send a message to start the conversation.</span>
+                        </div>
+                    }
+                    else
+                    {
+                        @foreach (var item in _messages)
+                        {
+                            var isMine = item.SenderID == currentUserId;
+                            @if (isMine)
+                            {
+                                <div class="message-row message-row-mine @(_openMessageMenuId == item.MessageID ? "message-menu-open" : string.Empty)" @key="item.MessageID">
+                                    <div class="bubble mine">
+                                        <p>@item.Content</p>
+                                        <small>@item.SentAt.ToString("hh:mm tt")</small>
+                                    </div>
 
-                        @if (isMine)
-                        {
-                            <div class="bubble mine" @key="item.MessageID">
-                                <p>@item.Content</p>
-                                <small>@item.SentAt.ToString("hh:mm tt") ✓✓</small>
-                            </div>
-                        }
-                        else
-                        {
-                            <div class="bubble" @key="item.MessageID">
-                                <p>@item.Content</p>
-                                <small>@item.SentAt.ToString("hh:mm tt")</small>
-                            </div>
+                                    <div class="message-actions">
+                                        <button class="message-actions-trigger" type="button"
+                                                aria-label="Actions for your message"
+                                                aria-expanded="@(_openMessageMenuId == item.MessageID)"
+                                                aria-controls="message-actions-@item.MessageID"
+                                                @onclick="() => ToggleMessageMenu(item.MessageID)"
+                                                @onclick:stopPropagation="true">
+                                            <i class="bi bi-three-dots-vertical" aria-hidden="true"></i>
+                                        </button>
+
+                                        @if (_openMessageMenuId == item.MessageID)
+                                        {
+                                            <div class="message-actions-menu" id="message-actions-@item.MessageID" role="menu" aria-label="Message actions" @onclick:stopPropagation="true">
+                                                <button type="button" role="menuitem" @onclick='() => ShowMessageFeaturePendingAsync("Editing")'>
+                                                    <i class="bi bi-pencil-square" aria-hidden="true"></i>
+                                                    <span>Edit message</span>
+                                                </button>
+                                                <button type="button" role="menuitem" class="message-delete-action" @onclick='() => ShowMessageFeaturePendingAsync("Deleting")'>
+                                                    <i class="bi bi-trash3" aria-hidden="true"></i>
+                                                    <span>Delete message</span>
+                                                </button>
+                                            </div>
+                                        }
+                                    </div>
+                                </div>
+                            }
+                            else
+                            {
+                                <div class="bubble" @key="item.MessageID">
+                                    <p>@item.Content</p>
+                                    <small>@item.SentAt.ToString("hh:mm tt")</small>
+                                </div>
+                            }
                         }
                     }
-                }
-
-            </div>
-
-
-            @* ==================== MESSAGE COMPOSER ==================== *@
-            <form class="composer" id="messageForm">
-
-                @* ---- Attachment dropdown ---- *@
-                <div class="dropdown attachment-dropdown">
-                    <button class="iconbtn dropdown-trigger attach-trigger" type="button"
-                            aria-label="Attach file" aria-expanded="false"
-                            data-dropdown-trigger>
-                        ＋
-                    </button>
-                    <div class="dropdown-menu dropdown-menu-up" role="menu">
-                        <button role="menuitem" type="button"
-                                onclick="toast('Photo and video picker (preview)')">
-                            ▧ &nbsp; Photo or video
-                        </button>
-                        <button role="menuitem" type="button"
-                                onclick="toast('Document picker (preview)')">
-                            ▤ &nbsp; Document
-                        </button>
-                        <button role="menuitem" type="button"
-                                onclick="toast('Location sharing (preview)')">
-                            ⌖ &nbsp; Share location
-                        </button>
-                    </div>
                 </div>
 
-                <InputText type="text" autocomplete="off" enterkeyhint="send" aria-label="Write a message" id="messageInput"
-                           placeholder="Write a message..." @bind-Value="messagesend.Content" maxlength="4000" />
+                <form class="composer" id="messageForm" @onsubmit="SendMessage" @onsubmit:preventDefault="true">
+                    <div class="dropdown attachment-dropdown">
+                        <button class="iconbtn dropdown-trigger attach-trigger" type="button" aria-label="Attach file" aria-expanded="false" data-dropdown-trigger>
+                            <i class="bi bi-paperclip" aria-hidden="true"></i>
+                        </button>
+                        <div class="dropdown-menu dropdown-menu-up" role="menu">
+                            <button role="menuitem" type="button" onclick="toast('Photo and video picker — UI preview')"><i class="bi bi-image"></i> Photo or video</button>
+                            <button role="menuitem" type="button" onclick="toast('Document picker — UI preview')"><i class="bi bi-file-earmark"></i> Document</button>
+                            <button role="menuitem" type="button" onclick="toast('Location sharing — UI preview')"><i class="bi bi-geo-alt"></i> Share location</button>
+                        </div>
+                    </div>
 
-                <button aria-label="Send message" @onclick="SendMessage" class="send" type="button">➤</button>
+                    <InputText type="text" autocomplete="off" enterkeyhint="send" aria-label="Write a message" id="messageInput"
+                               placeholder="Write a message..." @bind-Value="messagesend.Content" maxlength="4000" />
 
-               
-            </form>
+                    <span class="composer-hint">Press Enter to send</span>
+                    <button aria-label="Send message" disabled="@(ConversationId is null)" class="send" type="submit">
+                        <i class="bi bi-arrow-up" aria-hidden="true"></i>
+                    </button>
+                </form>
+            }
         </section>
     </div>
 </section>
@@ -205,6 +237,7 @@
     private Guid currentUserId;
     private Guid startingUserId;
     private bool _scrollDown;
+    private Guid? _openMessageMenuId;
 
 
     private List<ConversationResponse> _conversations = new();
@@ -297,6 +330,7 @@
     {
         conversation = null;
         _messages.Clear();
+        _openMessageMenuId = null;
 
         if (ConversationId is null) return;
 
@@ -330,6 +364,7 @@
             var started = await ConversationService.StartConversationAsync(currentUserId, new ConversationRequest { ParticipantId = user.UserID });
 
             Navigation.NavigateTo($"/messages/{started.ConversationId}");
+            await JS.InvokeVoidAsync("chatXShowActiveConversation");
 
         }
         catch (FluentValidation.ValidationException ex)
@@ -352,16 +387,43 @@
         }
     }
 
+    private void ToggleMessageMenu(Guid messageId)
+    {
+        _openMessageMenuId = _openMessageMenuId == messageId ? null : messageId;
+    }
+
+    private void CloseMessageMenu()
+    {
+        if (_openMessageMenuId is not null)
+            _openMessageMenuId = null;
+    }
+
+    private async Task ShowMessageFeaturePendingAsync(string action)
+    {
+        _openMessageMenuId = null;
+        await JS.InvokeVoidAsync("toast", $"Message {action.ToLowerInvariant()} is coming soon. This feature is currently pending.");
+    }
+
     private async Task SendMessage()
     {
-        messagesend.SenderID = await GetCurrentUserIdAsync();
-        messagesend.ConversationID = ConversationId.Value;
+        if (string.IsNullOrWhiteSpace(messagesend.Content) || ConversationId is null)
+            return;
 
-        var msgRes = await _messageService.MessageSent(messagesend);
+        try
+        {
+            messagesend.SenderID = await GetCurrentUserIdAsync();
+            messagesend.ConversationID = ConversationId.Value;
+            var msgRes = await _messageService.MessageSent(messagesend);
+            // SignalR Hub invocation
+            await _hub!.InvokeAsync("SendToUser", Other.UserId, msgRes);
+            messagesend.Content = "";
+            _scrollDown = true;
+        }
+        catch (Exception ex)
+        {
 
-        // SignalR Hub invocation
-        await _hub!.InvokeAsync("SendToUser", Other.UserId, msgRes);
-        messagesend.Content = "";
+        }
+
 
 
         await InvokeAsync(StateHasChanged);

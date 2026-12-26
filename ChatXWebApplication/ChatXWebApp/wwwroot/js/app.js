@@ -27,38 +27,10 @@ function escapeHtml(s) {
 
 
 /* ============================================================
-   Message Form (Messages Page)
+   Messaging form submission is handled by the Blazor component.
+   Do not add preview-only DOM messages here: they bypass persistence
+   and can desynchronize the rendered message list from application state.
    ============================================================ */
-
-const form = document.getElementById('messageForm');
-if (form) {
-    form.addEventListener('submit', e => {
-        e.preventDefault();
-        
-        const input = document.getElementById('messageInput');
-        const v = input.value.trim();
-        
-        if (!v) {
-            input.focus();
-            return;
-        }
-        
-        const b = document.createElement('div');
-        b.className = 'bubble mine';
-        b.append(document.createTextNode(v));
-        
-        const meta = document.createElement('small');
-        meta.textContent = 'Just now · ✓ Sent (preview)';
-        b.appendChild(meta);
-        
-        const m = document.getElementById('messages');
-        m.appendChild(b);
-        
-        input.value = '';
-        m.scrollTop = m.scrollHeight;
-        input.focus();
-    });
-}
 
 
 /* ============================================================
@@ -397,3 +369,19 @@ document.addEventListener('keydown', event => {
         photo.src = objectUrl;
     });
 })();
+/* ChatX responsive conversation navigation */
+window.chatXShowActiveConversation = () => {
+    const layout = document.querySelector('#chats .conversation-layout');
+    if (!layout) return;
+    if (window.matchMedia('(max-width: 700px)').matches) {
+        layout.classList.remove('show-list');
+        layout.classList.add('show-chat');
+    }
+};
+
+window.chatXShowConversationList = () => {
+    const layout = document.querySelector('#chats .conversation-layout');
+    if (!layout) return;
+    layout.classList.remove('show-chat');
+    layout.classList.add('show-list');
+};

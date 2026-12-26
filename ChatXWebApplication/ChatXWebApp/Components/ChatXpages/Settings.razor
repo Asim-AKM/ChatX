@@ -3,99 +3,143 @@
 @using Microsoft.AspNetCore.Authentication.Cookies
 @inject NavigationManager Nav
 
-@* ==================== SETTINGS PAGE SECTION ==================== *@
-<section class="screen" id="settings">
-    
-    <div class="panel" style="max-width:780px">
-        <div class="eyebrow">PREFERENCES</div>
-        <h2 style="margin:7px 0 3px">Settings</h2>
-        <p class="muted">Personalize your ChatX experience.</p>
-        
-        @* ---- Appearance (Theme Toggle) ---- *@
-        <div class="settings-row theme-setting">
-            <div>
-                <strong>Appearance</strong>
-                <div class="muted">Switch between light and dark mode.</div>
-            </div>
-            <button class="theme-toggle" id="themeToggle" type="button" aria-pressed="false">
-                <span class="theme-toggle-icon">☾</span>
-                <span id="themeToggleLabel">Dark mode</span>
-            </button>
+<section class="screen settings-page" id="settings">
+    <header class="settings-hero">
+        <div class="settings-hero-copy">
+            <span class="settings-eyebrow"><i class="bi bi-sliders2" aria-hidden="true"></i> PERSONAL WORKSPACE</span>
+            <h1>Settings</h1>
+            <p>Make ChatX feel right for you. Manage your appearance, privacy and preferences.</p>
         </div>
-
-        @* ---- Online Status ---- *@
-        <div class="settings-row">
-            <div>
-                <strong>Online status</strong>
-                <div class="muted">Let people see when you're available.</div>
-            </div>
-            <button class="toggle on" onclick="this.classList.toggle('on')"></button>
+        <div class="settings-hero-art" aria-hidden="true">
+            <span class="settings-art-orbit settings-art-orbit-one"></span>
+            <span class="settings-art-orbit settings-art-orbit-two"></span>
+            <i class="bi bi-gear-wide-connected"></i>
         </div>
+    </header>
 
-        @* ---- Message Notifications ---- *@
-        <div class="settings-row">
-            <div>
-                <strong>Message notifications</strong>
-                <div class="muted">Get notified when new messages arrive.</div>
-            </div>
-            <button class="toggle on" onclick="this.classList.toggle('on')"></button>
-        </div>
+    <div class="settings-layout">
+        <main class="settings-main-column">
+            <section class="settings-card" aria-labelledby="appearanceHeading">
+                <div class="settings-card-heading">
+                    <span class="settings-card-icon"><i class="bi bi-palette2" aria-hidden="true"></i></span>
+                    <div>
+                        <span class="settings-section-kicker">MAKE IT YOURS</span>
+                        <h2 id="appearanceHeading">Appearance</h2>
+                        <p>Choose the look that feels most comfortable.</p>
+                    </div>
+                </div>
 
-        @* ---- Read Receipts ---- *@
-        <div class="settings-row">
-            <div>
-                <strong>Read receipts</strong>
-                <div class="muted">Let others know when you've read their messages.</div>
-            </div>
-            <button class="toggle on" onclick="this.classList.toggle('on')"></button>
-        </div>
+                <div class="settings-preference-row settings-theme-row">
+                    <div class="settings-preference-copy">
+                        <span class="settings-preference-title">Color theme</span>
+                        <span class="settings-preference-description">Switch between a bright workspace and a darker, easier-on-the-eyes view.</span>
+                    </div>
+                    <button class="theme-toggle settings-theme-button" id="themeToggle" type="button" aria-pressed="false">
+                        <span class="theme-toggle-icon" aria-hidden="true">☾</span>
+                        <span id="themeToggleLabel">Dark mode</span>
+                        <i class="bi bi-arrow-left-right" aria-hidden="true"></i>
+                    </button>
+                </div>
+            </section>
 
-        @* ---- Sound ---- *@
-        <div class="settings-row">
-            <div>
-                <strong>Sound</strong>
-                <div class="muted">Play a sound for new messages.</div>
-            </div>
-            <button class="toggle" onclick="this.classList.toggle('on')"></button>
-        </div>
+            <section class="settings-card" aria-labelledby="privacyHeading">
+                <div class="settings-card-heading">
+                    <span class="settings-card-icon settings-card-icon-privacy"><i class="bi bi-shield-lock" aria-hidden="true"></i></span>
+                    <div>
+                        <span class="settings-section-kicker">YOUR SPACE, YOUR CHOICE</span>
+                        <h2 id="privacyHeading">Privacy &amp; visibility</h2>
+                        <p>Choose how you appear to other people on ChatX.</p>
+                    </div>
+                </div>
 
-        @* ---- Privacy and Security ---- *@
-        <div class="settings-row">
-            <div>
-                <strong>Privacy and security</strong>
-                <div class="muted">Password, sessions, and account protection.</div>
-            </div>
-            <button class="btn" onclick="toast('Privacy controls connect to backend in the real app')">
-                Manage →
-            </button>
-        </div>
+                <div class="settings-preference-row">
+                    <div class="settings-preference-copy">
+                        <span class="settings-preference-title"><i class="bi bi-circle-fill settings-inline-status" aria-hidden="true"></i> Online status</span>
+                        <span class="settings-preference-description">Let people see when you're available.</span>
+                    </div>
+                    <button class="toggle on settings-switch" type="button" role="switch" aria-checked="true" aria-label="Online status" onclick="this.classList.toggle('on'); this.setAttribute('aria-checked', this.classList.contains('on'))"></button>
+                </div>
 
-        @* ---- Language ---- *@
-<div class="settings-row">
-    <div>
-        <strong>Privacy and security</strong>
-        <div class="muted">Choose who can view your profile.</div>
+                <div class="settings-preference-row">
+                    <div class="settings-preference-copy">
+                        <span class="settings-preference-title">Profile visibility</span>
+                        <span class="settings-preference-description">Choose who can view your profile.</span>
+                    </div>
+                    <select class="form-select privacy-dropdown settings-select" id="privacyType" aria-label="Profile visibility">
+                        <option value="Public">Public</option>
+                        <option value="Private">Private</option>
+                    </select>
+                </div>
+
+                <div class="settings-preference-row settings-preference-row-last">
+                    <div class="settings-preference-copy">
+                        <span class="settings-preference-title">Privacy and security</span>
+                        <span class="settings-preference-description">Review password, sessions and account protection options.</span>
+                    </div>
+                    <button class="settings-secondary-button" type="button" onclick="toast('Privacy controls connect to backend in the real app')">
+                        Manage <i class="bi bi-arrow-up-right" aria-hidden="true"></i>
+                    </button>
+                </div>
+            </section>
+
+            <section class="settings-card" aria-labelledby="notificationsHeading">
+                <div class="settings-card-heading">
+                    <span class="settings-card-icon settings-card-icon-notifications"><i class="bi bi-bell" aria-hidden="true"></i></span>
+                    <div>
+                        <span class="settings-section-kicker">STAY IN THE LOOP</span>
+                        <h2 id="notificationsHeading">Messaging preferences</h2>
+                        <p>Control the small details of your conversations.</p>
+                    </div>
+                </div>
+
+                <div class="settings-preference-row">
+                    <div class="settings-preference-copy">
+                        <span class="settings-preference-title">Message notifications</span>
+                        <span class="settings-preference-description">Get notified when new messages arrive.</span>
+                    </div>
+                    <button class="toggle on settings-switch" type="button" role="switch" aria-checked="true" aria-label="Message notifications" onclick="this.classList.toggle('on'); this.setAttribute('aria-checked', this.classList.contains('on'))"></button>
+                </div>
+
+                <div class="settings-preference-row">
+                    <div class="settings-preference-copy">
+                        <span class="settings-preference-title">Read receipts</span>
+                        <span class="settings-preference-description">Let others know when you've read their messages.</span>
+                    </div>
+                    <button class="toggle on settings-switch" type="button" role="switch" aria-checked="true" aria-label="Read receipts" onclick="this.classList.toggle('on'); this.setAttribute('aria-checked', this.classList.contains('on'))"></button>
+                </div>
+
+                <div class="settings-preference-row settings-preference-row-last">
+                    <div class="settings-preference-copy">
+                        <span class="settings-preference-title">Message sounds</span>
+                        <span class="settings-preference-description">Play a sound when a new message arrives.</span>
+                    </div>
+                    <button class="toggle settings-switch" type="button" role="switch" aria-checked="false" aria-label="Message sounds" onclick="this.classList.toggle('on'); this.setAttribute('aria-checked', this.classList.contains('on'))"></button>
+                </div>
+            </section>
+        </main>
+
+        <aside class="settings-side-column">
+            <section class="settings-account-card">
+                <div class="settings-account-icon"><i class="bi bi-person-gear" aria-hidden="true"></i></div>
+                <span class="settings-section-kicker">ACCOUNT</span>
+                <h2>You're in control.</h2>
+                <p>Your ChatX preferences help shape a more comfortable messaging experience.</p>
+                <div class="settings-account-divider"></div>
+                <div class="settings-account-note"><i class="bi bi-lock" aria-hidden="true"></i><span>Your account and conversations stay at the center of your experience.</span></div>
+            </section>
+
+            <section class="settings-signout-card">
+                <div class="settings-signout-copy">
+                    <span class="settings-section-kicker">SESSION</span>
+                    <h2>Leaving so soon?</h2>
+                    <p>You can sign out of ChatX on this device.</p>
+                </div>
+                <button class="settings-signout-button" type="button" @onclick="LogOut">
+                    <i class="bi bi-box-arrow-right" aria-hidden="true"></i> Sign out
+                </button>
+            </section>
+        </aside>
     </div>
-
-    <select class="form-select privacy-dropdown" id="privacyType">
-        <option value="Public">Public</option>
-        <option value="Private">Private</option>
-    </select>
-</div>
-
-        @* ---- Sign Out ---- *@
-<div class="settings-row">
-    <div>
-        <strong>Sign out</strong>
-        <div class="muted">Leave this ChatX session.</div>
-    </div>
-    <button class="btn" @onclick="LogOut">
-        Sign out
-    </button>
-</div>
-        
-    </div>
-
 </section>
 
 @code {
@@ -104,8 +148,7 @@
 
     private async Task LogOut()
     {
-     await HttpContext.SignOutAsync(CookieAuthenticationDefaults.AuthenticationScheme);
-     Nav.NavigateTo("/login");
+        await HttpContext.SignOutAsync(CookieAuthenticationDefaults.AuthenticationScheme);
+        Nav.NavigateTo("/login");
     }
-
 }

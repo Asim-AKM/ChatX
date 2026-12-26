@@ -1,134 +1,79 @@
-﻿@page "/overview"
+@page "/overview"
 
-@* ==================== DASHBOARD PAGE SECTION ==================== *@
-<section class="screen active" id="dashboard">
+<PageTitle>Welcome to ChatX</PageTitle>
 
-    <div class="eyebrow">YOUR WORKSPACE</div>
+<section class="chatx-home" aria-labelledby="chatx-home-title">
+    <div class="chatx-home-hero">
+        <div class="chatx-home-hero-copy">
+            <span class="chatx-home-eyebrow"><span></span> YOUR SPACE TO CONNECT</span>
+            <h1 id="chatx-home-title">Good conversations<br />start <span>right here.</span></h1>
+            <p>A calmer, more personal place to catch up with people and keep every conversation moving.</p>
+            <div class="chatx-home-hero-actions">
+                <a class="chatx-home-primary" href="/messages">
+                    Open your chats <i class="bi bi-arrow-up-right" aria-hidden="true"></i>
+                </a>
+                <a class="chatx-home-secondary" href="/people">
+                    Find people <i class="bi bi-arrow-right" aria-hidden="true"></i>
+                </a>
+            </div>
+        </div>
 
-    <div class="sectionhead" style="margin-top:6px">
-        <h2>Good evening, Sarah 👋</h2>
-        <span class="pill blue">● All systems ready</span>
+        <div class="chatx-home-visual" aria-hidden="true">
+            <div class="chatx-home-orbit chatx-home-orbit-one"></div>
+            <div class="chatx-home-orbit chatx-home-orbit-two"></div>
+            <div class="chatx-home-glow"></div>
+            <div class="chatx-home-message chatx-home-message-back"><span></span><span></span><span></span></div>
+            <div class="chatx-home-message chatx-home-message-front">
+                <div class="chatx-home-message-avatar"><i class="bi bi-chat-heart-fill"></i></div>
+                <div class="chatx-home-message-lines"><span></span><span></span></div>
+                <i class="bi bi-check2-all chatx-home-message-check"></i>
+            </div>
+            <span class="chatx-home-spark chatx-home-spark-one"><i class="bi bi-stars"></i></span>
+            <span class="chatx-home-spark chatx-home-spark-two"><i class="bi bi-chat-dots-fill"></i></span>
+        </div>
+        <div class="chatx-home-hero-decoration" aria-hidden="true"></div>
     </div>
 
-    @* ==================== SUMMARY STATISTICS CARDS ==================== *@
-    <div class="grid">
-        <div class="stat">
-            <span>Total conversations</span>
-            <strong>12</strong>
-            <small>↗ Your chat list</small>
-        </div>
-        <div class="stat">
-            <span>Unread messages</span>
-            <strong>3</strong>
-            <small>● Waiting for you</small>
-        </div>
-        <div class="stat">
-            <span>People online</span>
-            <strong>5</strong>
-            <small>● Available now</small>
-        </div>
-    </div>
-
-    @* ==================== RECENT CHATS + PEOPLE ONLINE ==================== *@
-    <div class="two-col" style="margin-top:18px">
-
-        <div class="panel">
-            <div class="sectionhead" style="margin-top:0">
-                <h2>Recent conversations</h2>
-                <button class="btn soft" onclick="showScreen('chats')">View all</button>
-            </div>
-
-            <div class="person">
-                <div class="avatar">JM</div>
-                <div class="person-info">
-                    <strong>James Miller</strong>
-                    <small>Hey! Are we still meeting today?</small>
-                </div>
-                <span class="chatmeta">2m</span>
-            </div>
-
-            <div class="person">
-                <div class="avatar green">FK</div>
-                <div class="person-info">
-                    <strong>Fatima Khan</strong>
-                    <small>Sent you a photo</small>
-                </div>
-                <span class="chatmeta">18m</span>
-            </div>
-
-            <div class="person">
-                <div class="avatar purple">DA</div>
-                <div class="person-info">
-                    <strong>Daniel Adams</strong>
-                    <small>Thanks, that works for me.</small>
-                </div>
-                <span class="chatmeta">1h</span>
-            </div>
-
-            <div class="person">
-                <div class="avatar orange">AH</div>
-                <div class="person-info">
-                    <strong>Ali Hassan</strong>
-                    <small>Voice message</small>
-                </div>
-                <span class="chatmeta">3h</span>
-            </div>
-        </div>
-
-        <div class="panel">
-            <div class="sectionhead" style="margin-top:0">
-                <h2>People online</h2>
-                <span class="pill">5 online</span>
-            </div>
-
-            <div class="person">
-                <div class="avatar green">FK</div>
-                <div class="person-info">
-                    <strong>Fatima Khan</strong>
-                    <small><span class="dot"></span> Available</small>
-                </div>
-                <button class="btn soft" onclick="startChat('Fatima Khan','FK')">Chat</button>
-            </div>
-
-            <div class="person">
-                <div class="avatar purple">DA</div>
-                <div class="person-info">
-                    <strong>Daniel Adams</strong>
-                    <small><span class="dot"></span> Available</small>
-                </div>
-                <button class="btn soft" onclick="startChat('Daniel Adams','DA')">Chat</button>
-            </div>
-
-            <div class="person">
-                <div class="avatar orange">AH</div>
-                <div class="person-info">
-                    <strong>Ali Hassan</strong>
-                    <small><span class="dot"></span> Available</small>
-                </div>
-                <button class="btn soft" onclick="startChat('Ali Hassan','AH')">Chat</button>
-            </div>
+    <div class="chatx-home-section-heading">
+        <div>
+            <span class="chatx-home-kicker">A GOOD PLACE TO BEGIN</span>
+            <h2>Everything you need, without the noise.</h2>
+            <p>Jump straight into the part of ChatX you came here for.</p>
         </div>
     </div>
 
-    <div class="sectionhead">
-        <h2>Quick actions</h2>
+    <div class="chatx-home-actions-grid">
+        <a class="chatx-home-action-card chatx-home-action-chat" href="/messages">
+            <span class="chatx-home-action-icon"><i class="bi bi-chat-square-text" aria-hidden="true"></i></span>
+            <span class="chatx-home-action-arrow"><i class="bi bi-arrow-up-right" aria-hidden="true"></i></span>
+            <span class="chatx-home-action-label">YOUR CONVERSATIONS</span>
+            <strong>Pick up where you left off.</strong>
+            <span class="chatx-home-action-description">Open your chats and keep the conversation going.</span>
+        </a>
+
+        <a class="chatx-home-action-card chatx-home-action-people" href="/people">
+            <span class="chatx-home-action-icon"><i class="bi bi-people" aria-hidden="true"></i></span>
+            <span class="chatx-home-action-arrow"><i class="bi bi-arrow-up-right" aria-hidden="true"></i></span>
+            <span class="chatx-home-action-label">YOUR PEOPLE</span>
+            <strong>Find someone to talk to.</strong>
+            <span class="chatx-home-action-description">Discover people and start a new conversation.</span>
+        </a>
+
+        <a class="chatx-home-action-card chatx-home-action-profile" href="/profile">
+            <span class="chatx-home-action-icon"><i class="bi bi-person-badge" aria-hidden="true"></i></span>
+            <span class="chatx-home-action-arrow"><i class="bi bi-arrow-up-right" aria-hidden="true"></i></span>
+            <span class="chatx-home-action-label">MAKE IT YOURS</span>
+            <strong>Put a face to your name.</strong>
+            <span class="chatx-home-action-description">Update your profile and make your space feel like you.</span>
+        </a>
     </div>
-    <div class="grid">
-        <button class="panel" onclick="showScreen('search')" style="text-align:left">
-            <strong>⌖ Find someone</strong>
-            <p class="muted">Search users and start a chat.</p>
-        </button>
-        <button class="panel" onclick="showScreen('chats')" style="text-align:left">
-            <strong>▤ Open messages</strong>
-            <p class="muted">Continue a conversation.</p>
-        </button>
-        <button class="panel" onclick="showScreen('settings')" style="text-align:left">
-            <strong>⚙ Manage settings</strong>
-            <p class="muted">Adjust your preferences.</p>
-        </button>
+
+    <div class="chatx-home-bottom-note">
+        <span class="chatx-home-bottom-icon"><i class="bi bi-shield-check" aria-hidden="true"></i></span>
+        <div>
+            <strong>Your space, your pace.</strong>
+            <p>Keep it simple. Stay connected. Enjoy the conversation.</p>
+        </div>
+        <a href="/settings" aria-label="Open settings"><i class="bi bi-arrow-up-right" aria-hidden="true"></i></a>
     </div>
 </section>
-
-@code {
-
-}

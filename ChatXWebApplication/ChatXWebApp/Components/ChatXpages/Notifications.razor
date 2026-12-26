@@ -1,57 +1,96 @@
-﻿@page "/notifications"
+@page "/notifications"
 
-@* ==================== NOTIFICATIONS PAGE SECTION ==================== *@
-<section class="screen" id="notifications">
-
-    <div class="sectionhead" style="margin-top:0">
-        <h2>Recent activity</h2>
-        <button class="btn soft" onclick="toast('All notifications marked as read in this preview')">
-            Mark all as read
-        </button>
-    </div>
-
-    <div class="panel" style="padding:0">
-        <div class="notification">
-            <div class="noticeicon">▤</div>
-            <div style="flex:1">
-                <strong>Fatima Khan sent you a message</strong>
-                <p class="muted" style="margin:4px 0">
-                    “Are you free to review the design?”
-                </p>
-                <small class="muted">
-                    2 minutes ago · Unread
-                </small>
-            </div>
-            <span class="dot"></span>
+<section class="screen notifications-page" id="notifications" aria-labelledby="notifications-title">
+    <header class="notifications-hero">
+        <div class="notifications-hero-copy">
+            <span class="notifications-eyebrow"><i class="bi bi-bell" aria-hidden="true"></i> YOUR CHATX ACTIVITY</span>
+            <h1 id="notifications-title">Notifications<span>.</span></h1>
+            <p>A quiet place to catch up on messages, people and the little things happening in your ChatX world.</p>
         </div>
-
-        <div class="notification">
-            <div class="noticeicon">◎</div>
-            <div style="flex:1">
-                <strong>James Miller is now online</strong>
-                <p class="muted" style="margin:4px 0">
-                    You can start a conversation.
-                </p>
-                <small class="muted">
-                    18 minutes ago
-                </small>
-            </div>
+        <div class="notifications-hero-art" aria-hidden="true">
+            <span class="notifications-orbit notifications-orbit-one"></span>
+            <span class="notifications-orbit notifications-orbit-two"></span>
+            <i class="bi bi-bell"></i>
+            <span class="notifications-art-dot"></span>
         </div>
+    </header>
 
-        <div class="notification">
-            <div class="noticeicon">✓</div>
-            <div style="flex:1">
-                <strong>Your message was read</strong>
-                <p class="muted" style="margin:4px 0">
-                    Daniel Adams read your last message.
-                </p>
-                <small class="muted">
-                    1 hour ago
-                </small>
-            </div>
+    <div class="notifications-overview" aria-label="Notification summary">
+        <div class="notifications-overview-copy">
+            <span class="notifications-section-kicker">YOUR INBOX</span>
+            <h2>Recent activity</h2>
+            <p>Updates from your ChatX conversations and contacts.</p>
+        </div>
+        <div class="notifications-overview-actions">
+            <span class="notifications-count"><span class="notifications-count-dot"></span> 3 updates</span>
+            <button class="notifications-mark-button" type="button" onclick="toast('All notifications marked as read in this preview')">
+                <i class="bi bi-check2-all" aria-hidden="true"></i>
+                <span>Mark all as read</span>
+            </button>
         </div>
     </div>
 
+    <section class="notifications-feed" aria-label="Recent notifications">
+        <div class="notifications-feed-heading">
+            <span>Today</span>
+            <span class="notifications-feed-line"></span>
+            <span class="notifications-feed-date">YOUR LATEST UPDATES</span>
+        </div>
+
+        <article class="notification-card notification-card-unread">
+            <div class="notification-avatar notification-avatar-message" aria-hidden="true">
+                <span>FK</span>
+                <i class="bi bi-chat-fill"></i>
+            </div>
+            <div class="notification-content">
+                <div class="notification-title-row">
+                    <h3>Fatima Khan sent you a message</h3>
+                    <span class="notification-unread-label"><span></span> Unread</span>
+                </div>
+                <p class="notification-description">“Are you free to review the design?”</p>
+                <div class="notification-meta"><i class="bi bi-clock" aria-hidden="true"></i> 2 minutes ago</div>
+            </div>
+            <span class="notification-unread-indicator" aria-label="Unread notification"></span>
+        </article>
+
+        <article class="notification-card">
+            <div class="notification-avatar notification-avatar-online" aria-hidden="true">
+                <span>JM</span>
+                <i class="bi bi-circle-fill"></i>
+            </div>
+            <div class="notification-content">
+                <div class="notification-title-row">
+                    <h3>James Miller is now online</h3>
+                </div>
+                <p class="notification-description">You can start a conversation whenever you're ready.</p>
+                <div class="notification-meta"><i class="bi bi-clock" aria-hidden="true"></i> 18 minutes ago</div>
+            </div>
+        </article>
+
+        <article class="notification-card">
+            <div class="notification-avatar notification-avatar-read" aria-hidden="true">
+                <span>DA</span>
+                <i class="bi bi-check2"></i>
+            </div>
+            <div class="notification-content">
+                <div class="notification-title-row">
+                    <h3>Your message was read</h3>
+                </div>
+                <p class="notification-description">Daniel Adams read your last message.</p>
+                <div class="notification-meta"><i class="bi bi-clock" aria-hidden="true"></i> 1 hour ago</div>
+            </div>
+        </article>
+
+        <div class="notifications-feed-footer">
+            <span class="notifications-footer-check"><i class="bi bi-check2" aria-hidden="true"></i></span>
+            <span>You're all caught up for now.</span>
+        </div>
+    </section>
+
+    <aside class="notifications-privacy-note">
+        <span class="notifications-privacy-icon"><i class="bi bi-shield-check" aria-hidden="true"></i></span>
+        <p><strong>Your updates, all in one place.</strong> ChatX keeps your recent activity easy to find, so you can get back to the conversations that matter.</p>
+    </aside>
 </section>
 
 @code {
