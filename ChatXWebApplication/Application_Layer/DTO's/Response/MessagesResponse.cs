@@ -8,9 +8,9 @@ namespace Application_Layer.DTO_s.Response
 {
     public class MessagesResponse
     {
-        public Guid MessageID { get; set; }
-        public Guid ConversationID { get; set; }
-        public Guid SenderID { get; set; }
+        public Guid MessageId { get; set; }
+        public Guid ConversationId { get; set; }
+        public Guid SenderId { get; set; }
         public string Content { get; set; } = string.Empty;
         public DateTime SentAt { get; set; }
         public DateTime? EditedAt { get; set; }

@@ -1,8 +1,10 @@
 using Application_Layer.DI_Registration;
+using Application_Layer.Services.Interfaces;
 using ChatXWebApp.Components;
 using ChatXWebApp.Components.LoaderComponents;
 using ChatXWebApp.Extentions;
 using ChatXWebApp.Hubs;
+using ChatXWebApp.Services;
 using Infrastructure_Layer.Data.InfraDI_S;
 using Microsoft.AspNetCore.SignalR;
 
@@ -26,6 +28,9 @@ namespace ChatXWebApp
                             .AddSingleton<LoaderState>();
                            
             builder.Services.AddSingleton<IUserIdProvider, QueryStringUserIdProvider>();
+            builder.Services.AddScoped<CurrentUserService>();
+            builder.Services.AddScoped<IChatNotifier, SignalRChatNotifier>();
+            builder.Services.AddScoped<ToastService>();
 
 
             var app = builder.Build();

@@ -1,4 +1,6 @@
-﻿using Application_Layer.DTO_s.Response;
+﻿using Application_Layer.Conversation;
+using Application_Layer.DTO_s.Request;
+using Application_Layer.DTO_s.Response;
 using Application_Layer.Services.Interfaces;
 using Core_Layer.Entities;
 using Core_Layer.InterfaceRepositories;
@@ -9,9 +11,15 @@ namespace Application_Layer.Services.Implementation
     public class MessageServices : IMessageServices
     {
         private readonly IUnitOfWork _unitOfWork;
-        public MessageServices(IUnitOfWork unitOfWork)
+        private readonly IConversationAccessGuard _guard;
+        private readonly IChatNotifier _notifier;
+        public MessageServices(IUnitOfWork unitOfWork,
+            IConversationAccessGuard guard,
+            IChatNotifier notifier)
         {
             _unitOfWork = unitOfWork;
+            _guard = guard;
+            _notifier = notifier;
         }
 
         public async Task<List<MessagesResponse>> GetMessagesOfUsersAsync(Guid UserAID, Guid UserBID, Guid? ConversationID)
@@ -40,53 +48,79 @@ namespace Application_Layer.Services.Implementation
             return MapToResponse(messages);
         }
 
-        public async Task<MessagesResponse> MessageSent(MessagesResponse response)
+        public async Task<MessagesResponse> SendMessageAsync(Guid SenderId, SendMessageRequest request)
         {
-            if (response is null) throw new ArgumentNullException(nameof(response));
-         
-            if (response.ConversationID == Guid.Empty)
-                throw new ArgumentException("ConversationID is required.", nameof(response));
-            
-            if (response.SenderID == Guid.Empty)
-                throw new ArgumentException("SenderID is required.", nameof(response));
-            
-            if (string.IsNullOrWhiteSpace(response.Content))
-                throw new ArgumentException("Content is required.", nameof(response));
+            if (SenderId == Guid.Empty) throw new UnauthorizedAccessException(nameof(request));
+            var content = request.Content?.Trim();
+            if (request.ConversationId == Guid.Empty)
+                throw new ArgumentException("ConversationId is required.");
+            if (string.IsNullOrWhiteSpace(content))
+                throw new ArgumentException("Message cannot be empty.");
+            if (content.Length > 2000)
+                throw new ArgumentException("Message is too long.");
+
+            // ensure user is active 
+            await _guard.EnsureActiveMemberAsync(request.ConversationId, SenderId);
 
             Message message = new Message
             {
                 Id = Guid.NewGuid(),
-                ConversationId = response.ConversationID,
-                SenderId = response.SenderID,
-                Content = response.Content,
+                ConversationId = request.ConversationId,
+                SenderId = SenderId,
+                Content = content,
                 SentAt = DateTime.UtcNow
             };
 
+            // save the message 
             await _unitOfWork.MessageRepo.CreateAsync(message);
 
-            var msgRes = new MessagesResponse() {
-                MessageID = message.Id,
-                ConversationID=message.ConversationId,
-                Content=message.Content,
-                SenderID=message.SenderId,
-                SentAt=message.SentAt
-            };
+            var msgRes = ToResponse(message);
+            PushMessage(msgRes);
             return msgRes;
 
+
         }
+
+        // private methods
 
         private static List<MessagesResponse> MapToResponse(List<Message> messages)
         {
             return messages.Select(m => new MessagesResponse
             {
-                MessageID = m.Id,
-                ConversationID = m.ConversationId,
-                SenderID = m.SenderId,
+                MessageId = m.Id,
+                ConversationId = m.ConversationId,
+                SenderId = m.SenderId,
                 Content = m.Content,
                 SentAt = m.SentAt,
                 EditedAt = m.EditedAt,
                 DeletedAt = m.DeletedAt
             }).ToList();
         }
+
+        private MessagesResponse ToResponse(Message message) => new MessagesResponse()
+        {
+            MessageId = message.Id,
+            ConversationId = message.ConversationId,
+            SenderId = message.SenderId,
+            Content = message.Content,
+            SentAt = message.SentAt,
+        };
+
+        private async void PushMessage(MessagesResponse response)
+        {
+            try
+            {
+                var other = await _unitOfWork.ConversationRepo.GetOtherParticipantAsync(response.ConversationId, response.SenderId);
+                if (other is null) return;
+
+                await _notifier.NotifyMessageAsync(other.UserId, response);
+            }
+            catch (Exception ex)
+            {
+                // message DB mein save ho chuka, push fail se send fail nahi hona chahiye
+                Console.WriteLine($"Push failed: {ex.Message}");
+            }
+        }
+
     }
 }
