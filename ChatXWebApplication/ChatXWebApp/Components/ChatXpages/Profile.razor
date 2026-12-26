@@ -1,75 +1,178 @@
-﻿@page "/profile"
+@page "/profile"
+@rendermode InteractiveServer
 
-@* ==================== PROFILE PAGE SECTION ==================== *@
-<section class="screen" id="profile">
-    <div class="two-col">
-        
-        @* ---- Left Column: Edit Profile ---- *@
-        <div class="panel">
-            <div class="eyebrow">YOUR ACCOUNT</div>
-            <h2 style="margin:7px 0 22px">My profile</h2>
-            
-            <div style="display:flex;align-items:center;gap:17px;margin-bottom:25px">
-                <img class="avatar profile-photo" id="profileImage" src="assets/profile-placeholder.svg" alt="Sarah Ahmed profile photo" style="width:76px;height:76px;object-fit:cover">
+<section class="screen profile-page" id="profile">
+    <header class="profile-page-heading">
+        <div>
+            <span class="profile-eyebrow"><i class="bi bi-person-circle"></i> ACCOUNT CENTER</span>
+            <h1>Your profile</h1>
+            <p>Manage how you appear and what people see when they connect with you.</p>
+        </div>
+        <div class="profile-heading-mark" aria-hidden="true"><i class="bi bi-person-badge"></i></div>
+    </header>
+
+    <div class="profile-layout">
+        <section class="profile-editor-card profile-summary-card" aria-labelledby="profile-edit-title">
+            <div class="profile-card-heading">
                 <div>
-                    <h2 style="margin:0">Sarah Ahmed</h2>
-                    <p class="muted" style="margin:4px 0">&#64;sarah_ahmed</p>
-                    <span class="pill blue">Available</span>
-                    
-                    @* Profile photo control: the selected image is previewed and shared with the sidebar. *@
-                    <div class="profile-photo-actions">
-                        <button class="btn soft change-photo-btn" type="button" onclick="document.getElementById('profileImageInput').click()">
-                            Change photo
-                        </button>
-                        <input class="hidden" id="profileImageInput" type="file" accept="image/*" aria-label="Choose a profile photo">
-                    </div>
+                    <span class="profile-section-kicker">PERSONAL DETAILS</span>
+                    <h2 id="profile-edit-title">Your information</h2>
+                    <p>Review your profile details and update them whenever you need.</p>
+                </div>
+                <button class="profile-edit-open-button" type="button" @onclick="OpenEditModal">
+                    <i class="bi bi-pencil-square"></i><span>Edit profile</span>
+                </button>
+            </div>
+
+            <div class="profile-identity-editor">
+                <div class="profile-avatar-frame">
+                    <img class="avatar profile-photo" id="profileImage" src="assets/profile-placeholder.svg" alt="Profile photo">
+                    <span class="profile-avatar-edit-icon"><i class="bi bi-camera-fill"></i></span>
+                </div>
+                <div class="profile-identity-copy">
+                    <h3>@DisplayName</h3>
+                    <p>ChatX member</p>
+                </div>
+                <span class="profile-availability"><span></span> Available</span>
+            </div>
+
+            <div class="profile-readonly-list">
+                <div class="profile-readonly-item">
+                    <span class="profile-readonly-icon"><i class="bi bi-person"></i></span>
+                    <div><small>DISPLAY NAME</small><strong>@DisplayName</strong></div>
+                </div>
+                <div class="profile-readonly-item">
+                    <span class="profile-readonly-icon"><i class="bi bi-at"></i></span>
+                    <div><small>USERNAME</small><strong>@@@Username</strong></div>
+                </div>
+                <div class="profile-readonly-item">
+                    <span class="profile-readonly-icon"><i class="bi bi-envelope"></i></span>
+                    <div><small>EMAIL ADDRESS</small><strong>@Email</strong></div>
+                </div>
+                <div class="profile-readonly-item profile-readonly-about">
+                    <span class="profile-readonly-icon"><i class="bi bi-chat-left-text"></i></span>
+                    <div><small>ABOUT YOU</small><p>@About</p></div>
                 </div>
             </div>
 
-            <div class="field">
-                <label>Display name</label>
-                <input value="Sarah Ahmed"/>
-            </div>
-            
-            <div class="field">
-                <label>Username</label>
-                <input value="sarah_ahmed"/>
-            </div>
-            
-            <div class="field">
-                <label>Email address</label>
-                <input type="email" value="sarah@example.com"/>
-            </div>
-            
-            <div class="field">
-                <label>About</label>
-                <input value="Building good things, one conversation at a time."/>
-            </div>
-            
-            <button class="btn primary" onclick="toast('Profile saved in this UI preview only')">
-                Save changes
-            </button>
-        </div>
+            @if (ShowSavedNotice)
+            {
+                <div class="profile-inline-notice" role="status"><i class="bi bi-check-circle-fill"></i> Profile preview updated. Changes are not connected to backend storage yet.</div>
+            }
 
-        @* ---- Right Column: Public Profile Preview ---- *@
-        <div class="panel">
-            <h2>Profile preview</h2>
-            <p class="muted">This is how other people may see your profile.</p>
-            
-            <div style="text-align:center;padding:28px 10px">
-                <img class="avatar profile-photo" id="profilePreviewImage" src="assets/profile-placeholder.svg" alt="Sarah Ahmed profile photo preview" style="width:88px;height:88px;object-fit:cover;margin:auto">
-                <h2>Sarah Ahmed</h2>
-                <p class="muted">&#64;sarah_ahmed</p>
-                <span class="pill blue">● Available</span>
-                <p style="max-width:260px;margin:18px auto">
-                    Building good things, one conversation at a time.
-                </p>
+            <div class="profile-summary-footer">
+                <span><i class="bi bi-shield-check"></i> Your information is only shared according to your privacy settings.</span>
+                <button class="profile-edit-secondary" type="button" @onclick="OpenEditModal">Edit details <i class="bi bi-arrow-up-right"></i></button>
             </div>
-        </div>
+        </section>
 
+        <aside class="profile-preview-column">
+            <section class="profile-preview-card" aria-labelledby="profile-preview-title">
+                <div class="profile-preview-topline">
+                    <div><span class="profile-section-kicker">PUBLIC VIEW</span><h2 id="profile-preview-title">Profile preview</h2></div>
+                    <span class="profile-preview-live"><span></span> Preview</span>
+                </div>
+                <div class="profile-preview-cover"><div class="profile-cover-orb profile-cover-orb-one"></div><div class="profile-cover-orb profile-cover-orb-two"></div></div>
+                <div class="profile-preview-content">
+                    <img class="avatar profile-photo profile-preview-avatar" id="profilePreviewImage" src="assets/profile-placeholder.svg" alt="Profile photo preview">
+                    <span class="profile-preview-status"><span></span> Available</span>
+                    <h3>@DisplayName</h3>
+                    <p class="profile-preview-handle">@@@Username</p>
+                    <p class="profile-preview-bio">@About</p>
+                    <div class="profile-preview-divider"></div>
+                    <div class="profile-preview-detail"><span class="profile-preview-detail-icon"><i class="bi bi-envelope"></i></span><div><small>EMAIL ADDRESS</small><strong>@Email</strong></div></div>
+                    <div class="profile-preview-footnote"><i class="bi bi-eye"></i> This is a preview of your public profile.</div>
+                </div>
+            </section>
+            <div class="profile-tip-card"><span class="profile-tip-icon"><i class="bi bi-lightbulb"></i></span><div><strong>A little tip</strong><p>A clear photo and a short introduction make it easier for people to recognize and connect with you.</p></div></div>
+        </aside>
     </div>
+
+    @* Keep the file input mounted so the existing profile-photo script can attach to it. *@
+    <input class="hidden" id="profileImageInput" type="file" accept="image/*" aria-label="Choose a profile photo">
+
+    @if (IsEditModalOpen)
+    {
+        <div class="profile-modal-backdrop" @onclick="CloseEditModal" role="presentation">
+            <section class="profile-edit-modal" role="dialog" aria-modal="true" aria-labelledby="profile-modal-title" @onclick:stopPropagation="true">
+                <header class="profile-modal-header">
+                    <div class="profile-modal-title-group">
+                        <span class="profile-modal-icon"><i class="bi bi-person-gear"></i></span>
+                        <div><span class="profile-section-kicker">ACCOUNT DETAILS</span><h2 id="profile-modal-title">Edit your profile</h2><p>Make changes to how people see you on ChatX.</p></div>
+                    </div>
+                    <button class="profile-modal-close" type="button" aria-label="Close edit profile" @onclick="CloseEditModal"><i class="bi bi-x-lg"></i></button>
+                </header>
+
+                <div class="profile-modal-body">
+                    <div class="profile-modal-photo-row">
+                        <img class="avatar profile-photo profile-modal-avatar" src="assets/profile-placeholder.svg" alt="Your profile photo">
+                        <div class="profile-modal-photo-copy"><strong>Profile photo</strong><span>Use a clear photo so your contacts can recognize you.</span></div>
+                        <button class="profile-photo-button" type="button" onclick="document.getElementById('profileImageInput').click()"><i class="bi bi-camera"></i> Change</button>
+                    </div>
+
+                    <div class="profile-form-grid">
+                        <div class="profile-field">
+                            <label for="profileDisplayName">Display name</label>
+                            <div class="profile-input-wrap"><i class="bi bi-person"></i><input id="profileDisplayName" @bind="EditingDisplayName" autocomplete="name" maxlength="60" placeholder="Your name"></div>
+                        </div>
+                        <div class="profile-field">
+                            <label for="profileUsername">Username</label>
+                            <div class="profile-input-wrap"><i class="bi bi-at"></i><input id="profileUsername" @bind="EditingUsername" autocomplete="username" maxlength="30" placeholder="your_username"></div>
+                        </div>
+                        <div class="profile-field profile-field-full">
+                            <label for="profileEmail">Email address</label>
+                            <div class="profile-input-wrap"><i class="bi bi-envelope"></i><input id="profileEmail" type="email" @bind="EditingEmail" autocomplete="email" maxlength="120" placeholder="you@example.com"></div>
+                        </div>
+                        <div class="profile-field profile-field-full">
+                            <div class="profile-label-row"><label for="profileAbout">About you</label><span>@EditingAbout.Length / 180</span></div>
+                            <div class="profile-input-wrap profile-about-wrap"><i class="bi bi-chat-left-text"></i><textarea id="profileAbout" rows="3" maxlength="180" @bind="EditingAbout" placeholder="Write a short introduction..."></textarea></div>
+                        </div>
+                    </div>
+                    <div class="profile-modal-helper"><i class="bi bi-info-circle"></i> This is currently a frontend preview. Your backend profile update will be connected later.</div>
+                </div>
+
+                <footer class="profile-modal-footer">
+                    <button class="profile-modal-cancel" type="button" @onclick="CloseEditModal">Cancel</button>
+                    <button class="profile-save-button" type="button" @onclick="SaveProfilePreview"><i class="bi bi-check2"></i> Save changes</button>
+                </footer>
+            </section>
+        </div>
+    }
 </section>
 
 @code {
+    private bool IsEditModalOpen { get; set; }
+    private bool ShowSavedNotice { get; set; }
 
+    private string DisplayName { get; set; } = "Sarah Ahmed";
+    private string Username { get; set; } = "sarah_ahmed";
+    private string Email { get; set; } = "sarah@example.com";
+    private string About { get; set; } = "Building good things, one conversation at a time.";
+
+    private string EditingDisplayName { get; set; } = "Sarah Ahmed";
+    private string EditingUsername { get; set; } = "sarah_ahmed";
+    private string EditingEmail { get; set; } = "sarah@example.com";
+    private string EditingAbout { get; set; } = "Building good things, one conversation at a time.";
+
+    private void OpenEditModal()
+    {
+        EditingDisplayName = DisplayName;
+        EditingUsername = Username;
+        EditingEmail = Email;
+        EditingAbout = About;
+        ShowSavedNotice = false;
+        IsEditModalOpen = true;
+    }
+
+    private void CloseEditModal() => IsEditModalOpen = false;
+
+    private void SaveProfilePreview()
+    {
+        DisplayName = string.IsNullOrWhiteSpace(EditingDisplayName) ? DisplayName : EditingDisplayName.Trim();
+        Username = string.IsNullOrWhiteSpace(EditingUsername) ? Username : EditingUsername.Trim().TrimStart('@');
+        Email = string.IsNullOrWhiteSpace(EditingEmail) ? Email : EditingEmail.Trim();
+        About = EditingAbout?.Trim() ?? string.Empty;
+        IsEditModalOpen = false;
+        ShowSavedNotice = true;
+    }
 }

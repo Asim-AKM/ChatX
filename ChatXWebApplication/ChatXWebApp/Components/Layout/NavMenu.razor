@@ -2,79 +2,61 @@
 @using Microsoft.AspNetCore.Authentication.Cookies
 @inject NavigationManager Nav
 
-@* ==================== SIDEBAR / NAVIGATION ==================== *@
-<aside class="sidebar">
-
-    <a class="brand">
-        <button class="humberger" type="button"
-                aria-label="Toggle sidebar" aria-expanded="true">
+<aside class="sidebar" aria-label="Main navigation">
+    <div class="brand" aria-label="ChatX navigation">
+        <button class="humberger" type="button" aria-label="Toggle sidebar" aria-expanded="true">
             <span></span><span></span><span></span>
         </button>
-        <div>
-            <strong>ChatX</strong>
-            <small>Messages made simple</small>
+        <div class="brand-copy">
+            <strong>chat<span>x</span></strong>
+            <small>Your space to connect</small>
         </div>
-    </a>
+    </div>
 
-    <div class="navlabel">WORKSPACE</div>
-    <nav class="nav">
-        <NavLink href="/overview" Match="NavLinkMatch.All">
-            <span class="ico">⌂</span>
-            <span class="navtext">Overview</span>
+    <div class="navlabel">YOUR SPACE</div>
+    <nav class="nav" aria-label="Workspace">
+        <NavLink href="/messages" title="Chats">
+            <span class="ico"><i class="bi bi-chat-square-dots" aria-hidden="true"></i></span>
+            <span class="navtext">Chats</span>
         </NavLink>
-        <NavLink href="/messages">
-            <span class="ico">▤</span>
-            <span class="navtext">Messages</span>
+        <NavLink href="/people" title="Contacts">
+            <span class="ico"><i class="bi bi-people" aria-hidden="true"></i></span>
+            <span class="navtext">Contacts</span>
         </NavLink>
-        <NavLink href="/people">
-            <span class="ico">⌖</span>
-            <span class="navtext">Find people</span>
-        </NavLink>
-        <NavLink href="/notifications">
-            <span class="ico">♧</span>
+        <NavLink href="/notifications" title="Notifications">
+            <span class="ico"><i class="bi bi-bell" aria-hidden="true"></i></span>
             <span class="navtext">Notifications</span>
         </NavLink>
     </nav>
 
-    <div class="navlabel">PREFERENCES</div>
-    <nav class="nav">
-        <NavLink href="/profile">
-            <span class="ico">◎</span>
+    <div class="navlabel navlabel-secondary">PERSONAL</div>
+    <nav class="nav" aria-label="Personal settings">
+        <NavLink href="/profile" title="My profile">
+            <span class="ico"><i class="bi bi-person-circle" aria-hidden="true"></i></span>
             <span class="navtext">My profile</span>
         </NavLink>
-        <NavLink href="/settings">
-            <span class="ico">⚙</span>
+        <NavLink href="/settings" title="Settings">
+            <span class="ico"><i class="bi bi-sliders" aria-hidden="true"></i></span>
             <span class="navtext">Settings</span>
         </NavLink>
     </nav>
 
-    @* ---- Sidebar footer: signed-in user summary and account dropdown ---- *@
     <div class="sidebottom">
         <div class="user-mini">
-            <img class="avatar profile-photo"
-                 src="assets/profile-placeholder.svg"
-                 alt="Sarah Ahmed profile photo">
+            <div class="avatar profile-avatar" aria-hidden="true">SA</div>
             <div class="uinfo">
                 <strong>Sarah Ahmed</strong>
-                <small>Available</small>
+                <small><span class="presence-dot"></span> Available</small>
             </div>
-
             <div class="dropdown sidebar-user-menu">
-                <button class="iconbtn dropdown-trigger" type="button"
-                        aria-label="Account menu" aria-expanded="false"
-                        data-dropdown-trigger>
-                    ⋯
+                <button class="iconbtn dropdown-trigger" type="button" aria-label="Account menu" aria-expanded="false" data-dropdown-trigger>
+                    <i class="bi bi-three-dots" aria-hidden="true"></i>
                 </button>
                 <div class="dropdown-menu dropdown-menu-end" role="menu">
                     <a role="menuitem" href="/profile">My profile</a>
                     <a role="menuitem" href="/settings">Settings</a>
-                    <button role="menuitem" type="button"
-                            onclick="toast('Account details are available in your profile')">
-                        Account details
-                    </button>
-                    <button role="menuitem" type="button" @onclick="LogoutAsync">
-                        Sign out
-                    </button>
+                    <button role="menuitem" type="button" onclick="toast('Account details are available in your profile')">Account details</button>
+                    <button role="menuitem" type="button" @onclick="LogoutAsync">Sign out</button>
                 </div>
             </div>
         </div>
@@ -82,7 +64,6 @@
 </aside>
 
 @code {
-
     [CascadingParameter]
     private HttpContext HttpContext { get; set; } = default!;
     [Inject] private IJSRuntime JS { get; set; } = default!;

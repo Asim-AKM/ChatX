@@ -1,4 +1,4 @@
-﻿@page "/people"
+@page "/people"
 @rendermode InteractiveServer
 @attribute [Authorize]
 @using System.Security.Claims
@@ -12,90 +12,145 @@
 @inject IConversationService ConversationService
 @inject NavigationManager Navigation
 
-<section class="screen" id="search">
-
-    <div class="eyebrow">DISCOVER YOUR PEOPLE</div>
-
-    <div class="sectionhead" style="margin-top:6px">
-        <h2>Find people on ChatX</h2>
-        <span class="pill">Start a conversation</span>
+<section class="screen people-page" id="peoplePage" aria-labelledby="people-title">
+    <div class="people-hero">
+        <div class="people-heading-copy">
+            <span class="people-eyebrow"><i class="bi bi-people" aria-hidden="true"></i> YOUR CHATX COMMUNITY</span>
+            <h1 id="people-title">Find your people<span>.</span></h1>
+            <p>Discover people on ChatX and start a conversation whenever you're ready.</p>
+        </div>
+        <div class="people-hero-mark" aria-hidden="true">
+            <span class="people-hero-orbit orbit-one"></span>
+            <span class="people-hero-orbit orbit-two"></span>
+            <i class="bi bi-person-hearts"></i>
+        </div>
     </div>
 
-    <div class="searchbox" style="max-width:620px">
-        ⌖
-        <InputText id="userSearch" @bind-Value="searchTerm" placeholder="Search by username or name..." />
-        <button class="btn btn-primary" @onclick="SearchUsersAsync">Search</button>
-    </div>
-
-    <button class="btn btn-outline-primary" @onclick="LoadUsers">
-        <i class="bi bi-arrow-clockwise me-1"></i>
-    </button>
-
-    <div class="sectionhead">
-        <h2>Suggested people</h2>
-        <span class="muted" id="userCount">@_users.Count people</span>
+    <div class="people-toolbar">
+        <div class="people-search-wrap">
+            <label class="people-search" for="userSearch">
+                <i class="bi bi-search" aria-hidden="true"></i>
+                <InputText id="userSearch" @bind-Value="searchTerm" placeholder="Search by name or username..." autocomplete="off" />
+                <span class="search-hint">PEOPLE</span>
+            </label>
+            <button class="people-search-button" type="button" @onclick="SearchUsersAsync">
+                <i class="bi bi-search" aria-hidden="true"></i>
+                <span>Search</span>
+            </button>
+        </div>
+        <button class="people-refresh-button" type="button" @onclick="LoadUsers" disabled="@isLoading" aria-label="Refresh people" title="Refresh people">
+            <i class="bi bi-arrow-clockwise" aria-hidden="true"></i>
+        </button>
     </div>
 
     @if (errorMessage is not null)
     {
-        <p class="text-danger">@errorMessage</p>
+        <div class="people-alert people-alert-error" role="alert">
+            <i class="bi bi-exclamation-circle" aria-hidden="true"></i>
+            <span>@errorMessage</span>
+            <button type="button" @onclick="LoadUsers">Try again</button>
+        </div>
     }
 
     @if (chatError is not null)
     {
-        <p class="text-danger">@chatError</p>
+        <div class="people-alert people-alert-error" role="alert">
+            <i class="bi bi-chat-square-exclamation" aria-hidden="true"></i>
+            <span>@chatError</span>
+        </div>
     }
+
+    <div class="people-section-heading">
+        <div>
+            <span class="people-section-kicker">MAKE A CONNECTION</span>
+            <h2>@(string.IsNullOrWhiteSpace(searchTerm) ? "Suggested people" : "Search results")</h2>
+        </div>
+        <div class="people-count">
+            <span class="people-count-dot"></span>
+            @if (isLoading)
+            {
+                <span>Finding people</span>
+            }
+            else
+            {
+                <span>@_users.Count @( _users.Count == 1 ? "person" : "people")</span>
+            }
+        </div>
+    </div>
 
     @if (isLoading)
     {
-        <p class="muted">Loading people...</p>
-    }
-    else if (_users.Count == 0)
-    {
-        @* Empty state *@
-        <div class="empty" id="noUsers">
-            <div class="big">⌖</div>
-            <strong>No users found</strong>
-            <p>Try another name or username.</p>
-        </div>
-    }
-    else
-    {
-        <div class="result-grid" id="userResults">
-            @foreach (var user in _users)
+        <div class="people-grid" aria-label="Loading people" aria-busy="true">
+            @for (var i = 0; i < 6; i++)
             {
-                <div class="result" data-user="@($"{user.DisplayName} {user.UserName}".ToLower())">
-
-                    @* Avatar: image if available, else initials *@
-                    @if (!string.IsNullOrWhiteSpace(user.ProfileImageUrl))
-                    {
-                        <img class="avatar" src="@user.ProfileImageUrl" alt="@user.DisplayName" />
-                    }
-                    else
-                    {
-                        <div class="avatar @GetAvatarColor(user.UserID)">
-                            @GetInitials(user.DisplayName ?? user.UserName)
-                        </div>
-                    }
-
-                    <div class="person-info">
-                        <strong>@(user.DisplayName ?? user.UserName)</strong>
-                        <small>
-                            &#64;@user.UserName ·
-                            @(user.IsActive == true ? "Active" : "Inactive")
-                        </small>
-                    </div>
-
-                    <button class="btn primary"
-                            disabled="@starting"
-                            @onclick="() => StartChat(user)">
-                        Start Chat
-                    </button>
+                <div class="person-card person-card-skeleton">
+                    <span class="skeleton-avatar"></span>
+                    <span class="skeleton-line skeleton-name"></span>
+                    <span class="skeleton-line skeleton-handle"></span>
+                    <span class="skeleton-button"></span>
                 </div>
             }
         </div>
     }
-
+    else if (_users.Count == 0)
+    {
+        <div class="people-empty-state" id="noUsers">
+            <div class="people-empty-icon"><i class="bi bi-person-plus" aria-hidden="true"></i></div>
+            <h3>No people found</h3>
+            <p>Try another name or username. You can also refresh to see the full people list.</p>
+            <button type="button" class="people-empty-action" @onclick="LoadUsers">
+                <i class="bi bi-arrow-clockwise" aria-hidden="true"></i> Refresh people
+            </button>
+        </div>
+    }
+    else
+    {
+        <div class="people-grid" id="userResults">
+            @foreach (var user in _users)
+            {
+                var displayName = user.DisplayName ?? user.UserName ?? "ChatX member";
+                <article class="person-card" data-user="@($"{user.DisplayName} {user.UserName}".ToLowerInvariant())">
+                    <div class="person-card-topline">
+                        <span class="person-member-label"><i class="bi bi-person-check" aria-hidden="true"></i> CHATX MEMBER</span>
+                        <span class="person-status @(user.IsActive == true ? "is-online" : "is-offline")">
+                            <span></span>@(user.IsActive == true ? "Online" : "Offline")
+                        </span>
+                    </div>
+                    <div class="person-identity">
+                        @if (!string.IsNullOrWhiteSpace(user.ProfileImageUrl))
+                        {
+                            <img class="person-avatar-image" src="@user.ProfileImageUrl" alt="@displayName" />
+                        }
+                        else
+                        {
+                            <div class="person-avatar-fallback @GetAvatarColor(user.UserID)" aria-label="@displayName">
+                                @GetInitials(displayName)
+                            </div>
+                        }
+                        <div class="person-name-block">
+                            <h3 title="@displayName">@displayName</h3>
+                            <p>&#64;@user.UserName</p>
+                        </div>
+                    </div>
+                    <div class="person-card-divider"></div>
+                    <button class="person-start-chat" type="button"
+                            disabled="@starting"
+                            @onclick="() => StartChat(user)">
+                        @if (starting && startingUserId == user.UserID)
+                        {
+                            <span class="people-button-spinner" aria-hidden="true"></span>
+                            <span>Starting...</span>
+                        }
+                        else
+                        {
+                            <span>Message</span>
+                            <i class="bi bi-arrow-up-right" aria-hidden="true"></i>
+                        }
+                    </button>
+                </article>
+            }
+        </div>
+    }
 </section>
 
 @code {
@@ -103,6 +158,7 @@
     private string searchTerm = "";
     private bool isLoading = true;
     private bool starting;
+    private Guid? startingUserId;
     private string? errorMessage;
     private string? chatError;
     private Guid currentUserId;
@@ -185,6 +241,7 @@
     {
         if (starting) return;          // double click par duplicate se bachao
         starting = true;
+        startingUserId = user.UserID;
         chatError = null;
 
         try
@@ -200,6 +257,7 @@
         finally
         {
             starting = false;
+            startingUserId = null;
         }
     }
 
